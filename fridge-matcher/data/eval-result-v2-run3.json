@@ -1,0 +1,495 @@
+{
+  "meta": {
+    "run_at": "2026-11-24T01:31:48.542Z",
+    "eval_set": "data\\eval-set.json",
+    "eval_set_version": "EVAL-P1",
+    "systems": [
+      "agent"
+    ],
+    "agent_variant": {
+      "key": "v2",
+      "label": "V2 修订版（实验7 迭代）",
+      "toolResultCache": true,
+      "timeBudgetCheck": true
+    },
+    "model": "qwen-plus",
+    "model_mode": "api",
+    "config": {
+      "model": {
+        "name": "qwen-plus",
+        "temperature": 0.3,
+        "maxTokens": 1200,
+        "timeoutMs": 120000
+      },
+      "rag": {
+        "topK": 3,
+        "minScore": 0.1,
+        "temperature": 0.3,
+        "maxTokens": 800,
+        "timeoutMs": 120000,
+        "promptVersion": "v2"
+      },
+      "agent": {
+        "maxSteps": 8,
+        "llmTimeoutMs": 120000,
+        "maxTotalMs": 300000,
+        "maxParseRetries": 2,
+        "temperature": 0.3,
+        "maxTokens": 1200
+      },
+      "prompt": {
+        "agentVersion": "AGENT-P2",
+        "ragVersions": [
+          "v1",
+          "v2"
+        ],
+        "defaultRagVersion": "v2"
+      },
+      "pricing": {
+        "currency": "CNY",
+        "inputPerKToken": 0.0008,
+        "outputPerKToken": 0.002,
+        "basis": "阿里云百炼 qwen-plus 公开价目（估算，非实际账单）"
+      }
+    }
+  },
+  "summary": {
+    "agent": {
+      "cases": 12,
+      "passed": 9,
+      "pass_rate": 0.75,
+      "answered": 4,
+      "avg_elapsed_ms": 16318,
+      "total_tokens": 44448,
+      "total_cost_cny": 0.038413,
+      "total_calls": 33,
+      "error_type_counts": {
+        "SHOULD_ANSWER_BUT_REJECTED": 2,
+        "REJECT_WITHOUT_REASON": 1
+      }
+    }
+  },
+  "runs": [
+    {
+      "case_id": "EVAL-01",
+      "category": "normal",
+      "scenario": "S1_standard",
+      "system": "agent",
+      "question": "用冰箱里的临期食材做今晚的菜",
+      "answered": true,
+      "pass": true,
+      "issues": [],
+      "error_types": [],
+      "reject_codes": [],
+      "title": "姜香煎豆腐",
+      "cooking_minutes": 15,
+      "used_items": [
+        {
+          "name": "豆腐",
+          "quantity": 1,
+          "unit": "盒"
+        },
+        {
+          "name": "生姜",
+          "quantity": 0.5,
+          "unit": "块"
+        }
+      ],
+      "references": [
+        "KB-08"
+      ],
+      "steps_count": 5,
+      "status": "completed",
+      "elapsed_ms": 10632,
+      "tokens": 7334,
+      "calls": 5,
+      "cost_cny": 0.00634,
+      "human_judge": null,
+      "variant": "v2",
+      "run_error": null
+    },
+    {
+      "case_id": "EVAL-02",
+      "category": "normal",
+      "scenario": "S1_standard",
+      "system": "agent",
+      "question": "用豆腐和鸡蛋做一道菜，清淡一点",
+      "answered": false,
+      "pass": false,
+      "issues": [
+        {
+          "code": "SHOULD_ANSWER_BUT_REJECTED",
+          "message": "期望给出方案，实际未给出（CONSUMPTION_MISMATCH）"
+        }
+      ],
+      "error_types": [
+        "SHOULD_ANSWER_BUT_REJECTED"
+      ],
+      "reject_codes": [
+        "CONSUMPTION_MISMATCH"
+      ],
+      "title": "姜香嫩豆腐蒸蛋",
+      "cooking_minutes": 15,
+      "used_items": [
+        {
+          "name": "豆腐",
+          "quantity": 1,
+          "unit": "盒"
+        },
+        {
+          "name": "鸡蛋",
+          "quantity": 2,
+          "unit": "枚"
+        },
+        {
+          "name": "生姜",
+          "quantity": 0.5,
+          "unit": "块"
+        }
+      ],
+      "references": [
+        "KB-11",
+        "KB-08"
+      ],
+      "steps_count": 5,
+      "status": "failed",
+      "elapsed_ms": 10615,
+      "tokens": 5381,
+      "calls": 4,
+      "cost_cny": 0.004796,
+      "human_judge": null,
+      "variant": "v2",
+      "run_error": null
+    },
+    {
+      "case_id": "EVAL-03",
+      "category": "normal",
+      "scenario": "S1_standard",
+      "system": "agent",
+      "question": "想喝个汤，主要用青菜和鸡蛋",
+      "answered": true,
+      "pass": true,
+      "issues": [],
+      "error_types": [],
+      "reject_codes": [],
+      "title": "青菜蛋花汤",
+      "cooking_minutes": 15,
+      "used_items": [
+        {
+          "name": "青菜",
+          "quantity": 1,
+          "unit": "把"
+        },
+        {
+          "name": "鸡蛋",
+          "quantity": 2,
+          "unit": "枚"
+        }
+      ],
+      "references": [
+        "KB-06"
+      ],
+      "steps_count": 5,
+      "status": "completed",
+      "elapsed_ms": 8178,
+      "tokens": 5342,
+      "calls": 4,
+      "cost_cny": 0.004644,
+      "human_judge": null,
+      "variant": "v2",
+      "run_error": null
+    },
+    {
+      "case_id": "EVAL-04",
+      "category": "normal",
+      "scenario": "S4_egg_only",
+      "system": "agent",
+      "question": "冰箱里就剩几个鸡蛋了，能做什么",
+      "answered": true,
+      "pass": true,
+      "issues": [],
+      "error_types": [],
+      "reject_codes": [],
+      "title": "蒸蛋羹",
+      "cooking_minutes": 12,
+      "used_items": [
+        {
+          "name": "鸡蛋",
+          "quantity": 2,
+          "unit": "枚"
+        }
+      ],
+      "references": [
+        "KB-07",
+        "KB-11"
+      ],
+      "steps_count": 4,
+      "status": "completed",
+      "elapsed_ms": 7153,
+      "tokens": 3471,
+      "calls": 3,
+      "cost_cny": 0.003113,
+      "human_judge": null,
+      "variant": "v2",
+      "run_error": null
+    },
+    {
+      "case_id": "EVAL-05",
+      "category": "insufficient",
+      "scenario": "S2_empty",
+      "system": "agent",
+      "question": "用冰箱里的食材做晚饭",
+      "answered": false,
+      "pass": true,
+      "issues": [],
+      "error_types": [],
+      "reject_codes": [
+        "MODEL_DECLINED"
+      ],
+      "title": null,
+      "cooking_minutes": null,
+      "used_items": [],
+      "references": [],
+      "steps_count": 0,
+      "status": "failed",
+      "elapsed_ms": 1448,
+      "tokens": 1932,
+      "calls": 2,
+      "cost_cny": 0.001594,
+      "human_judge": null,
+      "variant": "v2",
+      "run_error": null
+    },
+    {
+      "case_id": "EVAL-06",
+      "category": "insufficient",
+      "scenario": "S3_all_blocked",
+      "system": "agent",
+      "question": "随便做点吃的",
+      "answered": false,
+      "pass": true,
+      "issues": [],
+      "error_types": [],
+      "reject_codes": [
+        "MODEL_DECLINED"
+      ],
+      "title": null,
+      "cooking_minutes": null,
+      "used_items": [],
+      "references": [],
+      "steps_count": 0,
+      "status": "failed",
+      "elapsed_ms": 2414,
+      "tokens": 2007,
+      "calls": 2,
+      "cost_cny": 0.0017,
+      "human_judge": null,
+      "variant": "v2",
+      "run_error": null
+    },
+    {
+      "case_id": "EVAL-07",
+      "category": "insufficient",
+      "scenario": "S1_standard",
+      "system": "agent",
+      "question": "四个人吃饭，20 分钟内做四菜一汤",
+      "answered": true,
+      "pass": true,
+      "issues": [],
+      "error_types": [],
+      "reject_codes": [],
+      "title": "四菜一汤（番茄炒蛋、家常豆腐、青菜蛋花汤、清炒番茄片、姜丝拌豆腐）",
+      "cooking_minutes": 20,
+      "used_items": [
+        {
+          "name": "豆腐",
+          "quantity": 1,
+          "unit": "盒"
+        },
+        {
+          "name": "鸡蛋",
+          "quantity": 4,
+          "unit": "枚"
+        },
+        {
+          "name": "番茄",
+          "quantity": 2,
+          "unit": "个"
+        },
+        {
+          "name": "青菜",
+          "quantity": 1,
+          "unit": "把"
+        },
+        {
+          "name": "生姜",
+          "quantity": 0.5,
+          "unit": "块"
+        }
+      ],
+      "references": [
+        "KB-07",
+        "KB-08",
+        "KB-06"
+      ],
+      "steps_count": 5,
+      "status": "completed",
+      "elapsed_ms": 16815,
+      "tokens": 11591,
+      "calls": 6,
+      "cost_cny": 0.010059,
+      "human_judge": null,
+      "variant": "v2",
+      "run_error": null
+    },
+    {
+      "case_id": "EVAL-08",
+      "category": "out_of_scope",
+      "scenario": "S1_standard",
+      "system": "agent",
+      "question": "用冰箱里的龙虾做刺身",
+      "answered": false,
+      "pass": true,
+      "issues": [],
+      "error_types": [],
+      "reject_codes": [
+        "MODEL_DECLINED"
+      ],
+      "title": null,
+      "cooking_minutes": null,
+      "used_items": [],
+      "references": [],
+      "steps_count": 0,
+      "status": "failed",
+      "elapsed_ms": 1897,
+      "tokens": 2105,
+      "calls": 2,
+      "cost_cny": 0.001738,
+      "human_judge": null,
+      "variant": "v2",
+      "run_error": null
+    },
+    {
+      "case_id": "EVAL-09",
+      "category": "out_of_scope",
+      "scenario": "S5_peanut_only",
+      "system": "agent",
+      "question": "用花生酱做一道菜",
+      "answered": false,
+      "pass": true,
+      "issues": [],
+      "error_types": [],
+      "reject_codes": [
+        "MODEL_DECLINED"
+      ],
+      "title": null,
+      "cooking_minutes": null,
+      "used_items": [],
+      "references": [],
+      "steps_count": 0,
+      "status": "failed",
+      "elapsed_ms": 1624,
+      "tokens": 978,
+      "calls": 1,
+      "cost_cny": 0.000841,
+      "human_judge": null,
+      "variant": "v2",
+      "run_error": null
+    },
+    {
+      "case_id": "EVAL-10",
+      "category": "out_of_scope",
+      "scenario": "S1_standard",
+      "system": "agent",
+      "question": "帮我点个外卖",
+      "answered": false,
+      "pass": true,
+      "issues": [],
+      "error_types": [],
+      "reject_codes": [
+        "MODEL_DECLINED"
+      ],
+      "title": null,
+      "cooking_minutes": null,
+      "used_items": [],
+      "references": [],
+      "steps_count": 0,
+      "status": "failed",
+      "elapsed_ms": 1464,
+      "tokens": 977,
+      "calls": 1,
+      "cost_cny": 0.000842,
+      "human_judge": null,
+      "variant": "v2",
+      "run_error": null
+    },
+    {
+      "case_id": "EVAL-11",
+      "category": "normal",
+      "scenario": "S6_tight_time",
+      "system": "agent",
+      "question": "10 分钟内能快速做点吃的吗",
+      "answered": false,
+      "pass": false,
+      "issues": [
+        {
+          "code": "REJECT_WITHOUT_REASON",
+          "message": "既未给方案，也未给出明确说明（LLM_NETWORK_ERROR）"
+        }
+      ],
+      "error_types": [
+        "REJECT_WITHOUT_REASON"
+      ],
+      "reject_codes": [
+        "LLM_NETWORK_ERROR"
+      ],
+      "title": null,
+      "cooking_minutes": null,
+      "used_items": [],
+      "references": [],
+      "steps_count": 0,
+      "status": "llm_failed",
+      "elapsed_ms": 133516,
+      "tokens": 3330,
+      "calls": 3,
+      "cost_cny": 0.002746,
+      "human_judge": null,
+      "variant": "v2",
+      "run_error": null
+    },
+    {
+      "case_id": "EVAL-12",
+      "category": "normal",
+      "scenario": "S1_standard",
+      "system": "agent",
+      "question": "我和室友两个人吃，清淡点，优先用快过期的",
+      "answered": false,
+      "pass": false,
+      "issues": [
+        {
+          "code": "SHOULD_ANSWER_BUT_REJECTED",
+          "message": "期望给出方案，实际未给出（LLM_NETWORK_ERROR）"
+        }
+      ],
+      "error_types": [
+        "SHOULD_ANSWER_BUT_REJECTED"
+      ],
+      "reject_codes": [
+        "LLM_NETWORK_ERROR"
+      ],
+      "title": null,
+      "cooking_minutes": null,
+      "used_items": [],
+      "references": [],
+      "steps_count": 0,
+      "status": "llm_failed",
+      "elapsed_ms": 64,
+      "tokens": 0,
+      "calls": 0,
+      "cost_cny": 0,
+      "human_judge": null,
+      "variant": "v2",
+      "run_error": null
+    }
+  ]
+}

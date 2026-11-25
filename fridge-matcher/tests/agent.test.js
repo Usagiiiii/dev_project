@@ -181,6 +181,7 @@ test(
     const llmErrorOf = (run) => run.steps.find((s) => s.kind === 'llm_error');
     try {
       let run = await runAgentTask('用冰箱里的临期食材做今晚的菜，并记录消耗', {
+        variant: 'v1',
         confirm: async () => true,
       });
       if (run.status === 'llm_failed') {
@@ -189,6 +190,7 @@ test(
           t.diagnostic(`首次调用失败（${err.error_code}: ${err.message}），1.5s 后重试一次`);
           await new Promise((r) => setTimeout(r, 1500));
           run = await runAgentTask('用冰箱里的临期食材做今晚的菜，并记录消耗', {
+        variant: 'v1',
             confirm: async () => true,
           });
         }
@@ -222,6 +224,7 @@ test('AGENT-02 参数错误：模型输出字符串而非数组被拦截，修�
     FINAL_PLAN,
   ];
   const run = await runAgentTask('用临期食材做菜', {
+        variant: 'v1',
     llmOverride: mockLLMSequence(seq),
     confirm: async () => true,
   });
@@ -242,6 +245,7 @@ test('AGENT-03 工具异常：top_k 越界触发工具错误，模型修正后�
     FINAL_PLAN,
   ];
   const run = await runAgentTask('用临期食材做菜', {
+        variant: 'v1',
     llmOverride: mockLLMSequence(seq),
     confirm: async () => true,
   });
@@ -256,6 +260,7 @@ test('AGENT-04 工具异常：消耗不存在的食材返回 ITEM_NOT_FOUND 并�
     FINAL_PLAN,
   ];
   const run = await runAgentTask('用临期食材做菜', {
+        variant: 'v1',
     llmOverride: mockLLMSequence(seq),
     confirm: async () => true,
   });
@@ -270,6 +275,7 @@ test('AGENT-04 工具异常：消耗不存在的食材返回 ITEM_NOT_FOUND 并�
 test('AGENT-05 步数限制：模型反复调用同一工具不结束，达到上限强制停止', async () => {
   const loop = JSON.stringify({ tool: 'query_inventory', args: {} });
   const run = await runAgentTask('用临期食材做菜', {
+        variant: 'v1',
     llmOverride: mockLLMSequence([loop], { repeatLast: true }),
     confirm: async () => true,
   });
@@ -293,6 +299,7 @@ test('AGENT-06 人工确认-同意：mark_consumed 执行，库存扣减且消�
     FINAL_TOMATO,
   ];
   const run = await runAgentTask('用临期食材做菜并记录消耗', {
+        variant: 'v1',
     llmOverride: mockLLMSequence(seq),
     confirm: async () => true,
   });
@@ -312,6 +319,7 @@ test('AGENT-07 人工确认-拒绝：mark_consumed 不执行，库存不变，�
     FINAL_PLAN,
   ];
   const run = await runAgentTask('用临期食材做菜并记录消耗', {
+        variant: 'v1',
     llmOverride: mockLLMSequence(seq),
     confirm: async () => false, // 用户拒绝
   });
@@ -328,6 +336,7 @@ test('AGENT-07 人工确认-拒绝：mark_consumed 不执行，库存不变，�
 
 test('AGENT-08 连续输出无法解析：达到重试上限后终止并返回明确状态', async () => {
   const run = await runAgentTask('用临期食材做菜', {
+        variant: 'v1',
     llmOverride: async () => '这不是JSON，也没有工具调用',
     confirm: async () => true,
   });
@@ -339,6 +348,7 @@ test('AGENT-08 连续输出无法解析：达到重试上限后终止并返回�
 
 test('AGENT-09 模型调用失败：LLM_TIMEOUT 时返回明确状态而不是崩溃', async () => {
   const run = await runAgentTask('用临期食材做菜', {
+        variant: 'v1',
     llmOverride: async () => {
       throw new Error('LLM_TIMEOUT: 模型调用超时（模拟）');
     },

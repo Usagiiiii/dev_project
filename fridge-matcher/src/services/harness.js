@@ -21,6 +21,7 @@ import { AGENT_LIMITS, buildTaskMessages, buildToolResultMessage, parseAgentOutp
 import { listIngredients } from './inventoryService.js';
 import { getPreferences } from './preferenceService.js';
 import { loadKnowledgeBase } from './knowledgeBase.js';
+import { getVariant } from '../config/aiConfig.js';
 import { log } from '../middleware/logger.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -76,13 +77,15 @@ function summarizeArgs(toolName, args) {
  *   S5 references（若有）必须是真实 KB 编号；
  *   S6 消耗一致性：若用户已同意 mark_consumed，则库存消耗记录必须与 used_items 一致；
  *      若用户拒绝记录，允许 final 给出方案并附说明（不判失败，标记 note）。
+ *   S7 时间预算（V2 新增）：方案 cooking_minutes 不得超过用户「最长烹饪时间」。
+ *   S8 偏好一致性（V2 修订版新增）：servings 必须等于用户人数；存在 critical/warn 临期食材时方案须至少使用其一。
  * @param {object} final 模型给出的最终答案
- * @param {object} ctx { inventory, allergens, kbIds, consumptionAccepted, consumptionMatches }
+ * @param {object} ctx { inventory, allergens, kbIds, consumptionAccepted, consumptionMatches, timeBudgetCheck, maxMinutes, preferenceCheck, servings }
  * @returns {{ok: boolean, issues: Array<{code:string,message:string}>}}
  */
 export function checkSuccess(final, ctx) {
   const issues = [];
-  const { inventory, allergens = [], kbIds = [], consumptionAccepted, consumptionMatches } = ctx;
+  const { inventory, allergens = [], kbIds = [], consumptionAccepted, consumptionMatches, timeBudgetCheck = false, maxMinutes = null, preferenceCheck = false, servings = null } = ctx;
 
   if (!final || typeof final !== 'object') {
     return { ok: false, issues: [{ code: 'NO_FINAL', message: '模型未给出最终方案' }] };
@@ -127,6 +130,43 @@ export function checkSuccess(final, ctx) {
     issues.push({ code: 'CONSUMPTION_MISMATCH', message: '用户已同意记录消耗，但库存消耗记录与 used_items 不一致' });
   }
 
+  // S7：时间预算（V2 新增，由配置开关控制）
+  if (timeBudgetCheck && maxMinutes !== null && Number.isFinite(Number(maxMinutes))) {
+    const minutes = Number(final.cooking_minutes);
+    if (!Number.isFinite(minutes)) {
+      issues.push({ code: 'MISSING_COOKING_TIME', message: '方案未给出可解析的 cooking_minutes' });
+    } else if (minutes > Number(maxMinutes)) {
+      issues.push({ code: 'TIME_EXCEEDED', message: `方案需 ${minutes} 分钟，超过用户可用 ${maxMinutes} 分钟` });
+    }
+  }
+
+  // S8：偏好一致性（V2 修订版新增，由配置开关控制）
+  // - servings 必须等于用户人数；
+  // - 库存中存在 critical / warn 的临期食材时，方案至少使用其中一种（否则「优先临期」只是提示词里的口号）。
+  if (preferenceCheck) {
+    const prefServings = Number(servings);
+    if (Number.isFinite(prefServings) && prefServings > 0) {
+      const got = Number(final.servings);
+      if (!Number.isFinite(got)) {
+        issues.push({ code: 'MISSING_SERVINGS', message: `方案未给出 servings（应为 ${prefServings} 人）` });
+      } else if (got !== prefServings) {
+        issues.push({ code: 'SERVINGS_MISMATCH', message: `方案份量 ${got} 人，与偏好 ${prefServings} 人不一致` });
+      }
+    }
+    const urgent = (inventory || []).filter(
+      (i) => (i.life_level === 'warn' || i.life_level === 'critical') && i.status !== 'consumed' && i.status !== 'discarded'
+    );
+    if (urgent.length > 0) {
+      const usedNames = new Set((final.used_items || []).map((u) => String(u.name)));
+      if (!urgent.some((u) => usedNames.has(String(u.name)))) {
+        issues.push({
+          code: 'NO_URGENT_INGREDIENT',
+          message: `库存有临期食材（${urgent.map((u) => `${u.name}/${u.life_level}`).join('、')}），方案未使用其中任何一项`,
+        });
+      }
+    }
+  }
+
   return { ok: issues.length === 0, issues };
 }
 
@@ -142,23 +182,30 @@ export function checkSuccess(final, ctx) {
  *              （缺省 = 自动拒绝；CLI 演示注入 readline，测试注入模拟函数）
  *   - llmOverride: 测试用模型替换 async ({messages, step}) => string
  *              （缺省走真实 callLLM；注入后可用预设文本序列模拟各类边界场景）
- *   - maxSteps / maxTotalMs: 覆盖默认限制（测试用）
+ *   - maxSteps / maxTotalMs: 覆盖默认限制（测试用；maxSteps 缺省取版本配置：V1=8、V2=10）
+ *   - variant: 'v1' | 'v2'，版本特性（工具结果缓存 / 时间预算校验），缺省取配置默认
  * @returns {Promise<object>} 完整运行结果（含 steps 明细与日志路径）
  */
 export async function runAgentTask(task, options = {}) {
   const {
     confirm = null,
     llmOverride = null,
-    maxSteps = AGENT_LIMITS.maxSteps,
+    maxSteps: maxStepsInput = null,
     maxTotalMs = AGENT_LIMITS.maxTotalMs,
+    variant: variantInput = null,
   } = options;
+  const variant = getVariant(variantInput);
+  // 步数预算按版本取值（V2 多菜任务需要更多工具轮次），显式传入的 maxSteps 优先
+  const maxSteps = maxStepsInput ?? variant.maxSteps ?? AGENT_LIMITS.maxSteps;
 
   const taskId = `T${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
   const startedAt = Date.now();
   let modelMeta = { model: null, mode: null }; // 模型元信息（循环外定义，供日志使用）
+  const usageAcc = { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0, calls: 0 }; // 评测用：token 与调用次数累计
   const run = {
     task_id: taskId,
     task,
+    variant: variant.key,
     status: 'running',
     maxSteps,
     maxTotalMs,
@@ -171,13 +218,14 @@ export async function runAgentTask(task, options = {}) {
 
   // 上下文（system + user 目标/偏好；工具结果逐步追加）
   const prefs = getPreferences();
-  const messages = buildTaskMessages(task, { preferences: prefs });
+  const messages = buildTaskMessages(task, { preferences: prefs, v2: variant.key === 'v2' });
   const inventorySnapshot = listIngredients().map((i) => ({ ...i }));
   const kbIds = loadKnowledgeBase().chunks.map((c) => c.id);
 
   let step = 0;
   let parseFailures = 0;
   let consumptionAccepted = null; // null=未请求确认 | true=同意 | false=拒绝
+  const toolCache = new Map(); // V2：同参数只读工具结果缓存（写操作不缓存）
 
   log('info', 'agent_run_started', { task_id: taskId, task });
 
@@ -214,6 +262,12 @@ export async function runAgentTask(task, options = {}) {
           });
           llmText = res.text;
           modelMeta = { model: res.model, mode: res.mode };
+          usageAcc.calls += 1;
+          if (res.usage) {
+            usageAcc.prompt_tokens += res.usage.prompt_tokens || 0;
+            usageAcc.completion_tokens += res.usage.completion_tokens || 0;
+            usageAcc.total_tokens += res.usage.total_tokens || 0;
+          }
         }
       } catch (err) {
         const code = err instanceof LLMError ? err.code : 'LLM_UNKNOWN';
@@ -260,6 +314,20 @@ export async function runAgentTask(task, options = {}) {
         messages.push({ role: 'assistant', content: llmText });
         const toolStart = Date.now();
         const stepRecord = { step, kind: 'tool', tool, args: summarizeArgs(tool, args) };
+        const cacheKey = `${tool}:${JSON.stringify(args)}`;
+
+        // 4a-V2) 同参数只读工具结果复用：同一参数第二次调用直接返回缓存结果，不再重复执行
+        if (variant.toolResultCache && tool !== 'mark_consumed' && toolCache.has(cacheKey)) {
+          const cached = toolCache.get(cacheKey);
+          stepRecord.ok = true;
+          stepRecord.cached = true;
+          stepRecord.result = cached.summary;
+          stepRecord.latency_ms = 0;
+          messages.push(buildToolResultMessage(tool, cached.text));
+          run.steps.push(stepRecord);
+          log('info', 'agent_tool_cached', { task_id: taskId, step, tool });
+          continue;
+        }
 
         // 4a) 白名单 + Schema + 权限（executeTool 内部完成），确认回调由 Harness 注入
         try {
@@ -270,6 +338,7 @@ export async function runAgentTask(task, options = {}) {
           const resultText = stringifyToolResult(tool, result);
           messages.push(buildToolResultMessage(tool, resultText));
           if (tool === 'mark_consumed') consumptionAccepted = true;
+          else if (variant.toolResultCache) toolCache.set(cacheKey, { text: resultText, summary: stepRecord.result });
         } catch (err) {
           const code = err instanceof Error && err.code ? err.code : 'TOOL_EXEC_FAILED';
           stepRecord.ok = false;
@@ -298,6 +367,10 @@ export async function runAgentTask(task, options = {}) {
           kbIds,
           consumptionAccepted,
           consumptionMatches,
+          timeBudgetCheck: variant.timeBudgetCheck,
+          maxMinutes: prefs.max_minutes ?? null,
+          preferenceCheck: variant.preferenceCheck,
+          servings: prefs.servings ?? null,
         });
         run.success = successCheck.ok;
         run.success_issues = successCheck.issues;
@@ -315,6 +388,7 @@ export async function runAgentTask(task, options = {}) {
   run.elapsed_ms = Date.now() - startedAt;
   run.total_steps = run.steps.length;
   run.messages_count = messages.length;
+  run.usage = usageAcc;
 
   // 落盘日志（logs/agent-<task_id>.json；不写消息全文与密钥）
   const logPath = path.join(LOG_DIR, `agent-${taskId}.json`);
@@ -324,6 +398,7 @@ export async function runAgentTask(task, options = {}) {
       {
         task_id: run.task_id,
         task: run.task,
+        variant: run.variant,
         status: run.status,
         success: run.success,
         success_issues: run.success_issues,
@@ -332,6 +407,7 @@ export async function runAgentTask(task, options = {}) {
         mode: modelMeta.mode,
         total_steps: run.total_steps,
         elapsed_ms: run.elapsed_ms,
+        usage: usageAcc,
         maxSteps,
         consumptionAccepted,
         steps: run.steps,

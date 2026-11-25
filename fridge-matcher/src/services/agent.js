@@ -16,22 +16,33 @@
  * 由 Harness 强制执行 maxSteps，不能只写在提示词里。
  */
 import { buildToolsDescription } from './tools.js';
+import { AGENT_CONFIG } from '../config/aiConfig.js';
 
-/** 循环控制常量（由程序执行，非仅提示词约束） */
+/** 循环控制常量（由程序执行，非仅提示词约束；数值集中在 config/aiConfig.js） */
 export const AGENT_LIMITS = {
-  maxSteps: 8,           // 最大执行步数（模型调用次数上限）
-  llmTimeoutMs: 120000,  // 单次模型调用超时
-  maxTotalMs: 300000,    // 总运行时限（含工具执行）
-  maxParseRetries: 2,    // 连续输出无法解析时的重试上限（超过则终止）
-  temperature: 0.3,
-  maxTokens: 1200,       // 单次模型输出上限（tool 调用与 final 均需容纳）
+  maxSteps: AGENT_CONFIG.maxSteps,          // 最大执行步数（模型调用次数上限）
+  llmTimeoutMs: AGENT_CONFIG.llmTimeoutMs,  // 单次模型调用超时
+  maxTotalMs: AGENT_CONFIG.maxTotalMs,      // 总运行时限（含工具执行）
+  maxParseRetries: AGENT_CONFIG.maxParseRetries, // 连续输出无法解析时的重试上限
+  temperature: AGENT_CONFIG.temperature,
+  maxTokens: AGENT_CONFIG.maxTokens,        // 单次模型输出上限（tool 调用与 final 均需容纳）
 };
 
-/** 构造 Agent 系统 Prompt（角色 + 工具清单 + 输出协议 + 硬性规则） */
+/** 构造 Agent 系统 Prompt（角色 + 工具清单 + 输出协议 + 硬性规则）
+ * @param {object} [extra] preferences：用户偏好；v2：是否启用修订版约束（时间预算 / 重复检索合并）
+ */
 export function buildAgentSystemPrompt(extra = {}) {
   const prefs = extra.preferences || {};
   const toolsDesc = buildToolsDescription();
   const allergens = (prefs.allergens || []).join('、') || '无';
+  const v2 = extra.v2 !== false;
+  const v2Rules = v2
+    ? `
+9. 方案中的 cooking_minutes 不得超过用户「最长烹饪时间」；若库存或菜谱无法在该时间内完成，按协议 3 说明无法满足，不要给出超时方案。
+10. 同一组食材的菜谱检索不要重复调用：已有 search_recipe 结果时直接复用，避免反复检索拖长耗时。
+11. 当可用食材只有 1 种时，不要因为「菜谱一般需要配菜」而拒绝：优先给出该食材能做的基础料理（如鸡蛋可做蒸蛋、炒蛋、蛋花汤、煎蛋），并在 notes 字段写明可搭配的补购食材；若知识库没有对应菜谱条目，可基于常识给出 3~5 步做法，此时省略 references（禁止编造编号）。
+12. final 必须给出 servings 字段且等于用户人数；库存中存在 life_level 为 critical / warn 的临期食材时，方案至少使用其中一种（优先用临期食材）。`
+    : '';
 
   return `你是「AI冰箱食材寿命匹配器」的智能体（Agent）。你的任务：根据用户给出的目标，自主决定调用工具获取信息，最终输出可执行的料理方案。
 
@@ -40,7 +51,7 @@ ${toolsDesc}
 
 【输出协议】每次输出必须是合法 JSON（第一行是 {，最后一行是 }），禁止任何前后缀文字、解释或代码块标记：
 1. 需要调用工具时，输出：{"tool":"工具名","args":{...}}
-2. 任务完成时，输出最终方案：{"final":{"title":"菜名","reason":"依据说明","cooking_minutes":N,"used_items":[{"name":"食材名","quantity":数量,"unit":"单位"}],"steps":["步骤1","步骤2",...],"references":["KB-编号"]}}
+2. 任务完成时，输出最终方案：{"final":{"title":"菜名","servings":人数,"reason":"依据说明","cooking_minutes":N,"used_items":[{"name":"食材名","quantity":数量,"unit":"单位"}],"steps":["步骤1","步骤2",...],"references":["KB-编号"],"notes":"可选说明"}}
 3. 无法完成任务时，输出：{"final":{"error":"原因类型","message":"中文说明"}}
 
 【硬性规则】（必须遵守）
@@ -51,7 +62,7 @@ ${toolsDesc}
 5. used_items 中的每一项都应真实对应一次消耗记录；用量参考用户人数。
 6. steps 给出 3 至 5 条具体、可执行的步骤。
 7. references 只能引用 search_recipe 返回的菜谱编号；没有引用时省略该字段。
-8. 信息不足（库存为空、检索无结果、无法满足目标）时，不要编造，按协议 3 输出。`;
+8. 信息不足（库存为空、检索无结果、无法满足目标）时，不要编造，按协议 3 输出。${v2Rules}`;
 }
 
 /** 构造任务输入消息（system + user 目标与偏好） */
@@ -64,7 +75,7 @@ export function buildTaskMessages(task, extra = {}) {
     `过敏/忌口：${(prefs.allergens || []).join('、') || '无'}`,
   ].join('；');
   return [
-    { role: 'system', content: buildAgentSystemPrompt({ preferences: prefs }) },
+    { role: 'system', content: buildAgentSystemPrompt({ preferences: prefs, v2: extra.v2 }) },
     { role: 'user', content: `【任务目标】${task}\n\n【用户偏好】${prefLines}` },
   ];
 }
