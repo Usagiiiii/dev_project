@@ -1,0 +1,94 @@
+{
+  "task_id": "T1795483709105-xn2b",
+  "task": "用冰箱里的临期食材做今晚的菜",
+  "variant": "v2",
+  "status": "completed",
+  "success": true,
+  "success_issues": [],
+  "model": "qwen-plus",
+  "mode": "api",
+  "total_steps": 5,
+  "elapsed_ms": 10629,
+  "usage": {
+    "prompt_tokens": 6940,
+    "completion_tokens": 394,
+    "total_tokens": 7334,
+    "calls": 5
+  },
+  "maxSteps": 10,
+  "consumptionAccepted": true,
+  "steps": [
+    {
+      "step": 1,
+      "kind": "tool",
+      "tool": "query_inventory",
+      "args": "{}",
+      "ok": true,
+      "result": "库存 8 项",
+      "latency_ms": 2
+    },
+    {
+      "step": 2,
+      "kind": "tool",
+      "tool": "search_recipe",
+      "args": "{\"ingredients\":[\"豆腐\",\"鸡蛋\"],\"top_k\":3}",
+      "ok": true,
+      "result": "检索到 3 条",
+      "latency_ms": 7
+    },
+    {
+      "step": 3,
+      "kind": "tool",
+      "tool": "search_recipe",
+      "args": "{\"ingredients\":[\"豆腐\",\"生姜\"],\"top_k\":3}",
+      "ok": true,
+      "result": "检索到 3 条",
+      "latency_ms": 2
+    },
+    {
+      "step": 4,
+      "kind": "tool",
+      "tool": "mark_consumed",
+      "args": {
+        "items": "豆腐×1盒、生姜×0.5块"
+      },
+      "ok": true,
+      "result": "已消耗 豆腐、生姜",
+      "latency_ms": 45
+    },
+    {
+      "step": 5,
+      "kind": "final",
+      "latency_ms": 7231
+    }
+  ],
+  "final": {
+    "title": "姜香煎豆腐",
+    "servings": 1,
+    "reason": "优先使用临期 critical 状态的豆腐（剩余 2 天）与 warn/critical 级别中可搭配的生姜（ok但可辅助去腥提味），符合清淡口味、20 分钟内完成要求，且避开花生过敏源",
+    "cooking_minutes": 15,
+    "used_items": [
+      {
+        "name": "豆腐",
+        "quantity": 1,
+        "unit": "盒"
+      },
+      {
+        "name": "生姜",
+        "quantity": 0.5,
+        "unit": "块"
+      }
+    ],
+    "steps": [
+      "1. 豆腐切约1.5cm厚片，用厨房纸吸干表面水分；",
+      "2. 生姜去皮切薄片（约3片）备用；",
+      "3. 平底锅烧热后放少量油，铺入姜片小火煸出香味，再放入豆腐片，中小火煎至两面微黄（每面约3–4分钟）；",
+      "4. 淋入1小勺生抽、半小勺蚝油（可选）、少许白胡椒粉和2汤匙清水，盖锅盖焖2分钟；",
+      "5. 开盖收汁至浓稠，轻翻装盘，撒少许葱花（如有）即可。"
+    ],
+    "references": [
+      "KB-08"
+    ],
+    "notes": "本菜清淡少油，无花生成分；若想增加蔬菜，可用库存中青菜或番茄在最后1分钟焯水同拌。"
+  }
+}

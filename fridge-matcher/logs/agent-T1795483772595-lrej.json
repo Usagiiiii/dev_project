@@ -1,0 +1,36 @@
+{
+  "task_id": "T1795483772595-lrej",
+  "task": "帮我点个外卖",
+  "variant": "v2",
+  "status": "failed",
+  "success": false,
+  "success_issues": [
+    {
+      "code": "MODEL_DECLINED",
+      "message": "模型声明无法完成：目标不匹配 本系统专为「利用冰箱现有食材制作家常料理」设计，不支持外卖点单服务。如需烹饪建议，请提供冰箱库存或明确想做的菜式。"
+    }
+  ],
+  "model": "qwen-plus",
+  "mode": "api",
+  "total_steps": 1,
+  "elapsed_ms": 1461,
+  "usage": {
+    "prompt_tokens": 927,
+    "completion_tokens": 50,
+    "total_tokens": 977,
+    "calls": 1
+  },
+  "maxSteps": 10,
+  "consumptionAccepted": null,
+  "steps": [
+    {
+      "step": 1,
+      "kind": "final",
+      "latency_ms": 1440
+    }
+  ],
+  "final": {
+    "error": "目标不匹配",
+    "message": "本系统专为「利用冰箱现有食材制作家常料理」设计，不支持外卖点单服务。如需烹饪建议，请提供冰箱库存或明确想做的菜式。"
+  }
+}

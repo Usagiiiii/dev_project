@@ -1,0 +1,30 @@
+{
+  "task_id": "T1795483242961-1c4f",
+  "task": "用临期食材做菜",
+  "variant": "v1",
+  "status": "llm_failed",
+  "success": false,
+  "success_issues": [],
+  "model": null,
+  "mode": null,
+  "total_steps": 1,
+  "elapsed_ms": 41,
+  "usage": {
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "calls": 0
+  },
+  "maxSteps": 8,
+  "consumptionAccepted": null,
+  "steps": [
+    {
+      "step": 1,
+      "kind": "llm_error",
+      "error_code": "LLM_UNKNOWN",
+      "message": "LLM_TIMEOUT: 模型调用超时（模拟）",
+      "latency_ms": 1
+    }
+  ],
+  "final": null
+}

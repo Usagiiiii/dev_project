@@ -1,0 +1,45 @@
+{
+  "task_id": "T1795590173302-90ki",
+  "task": "用冰箱里的临期食材做今晚的菜",
+  "variant": "v2",
+  "status": "failed",
+  "success": false,
+  "success_issues": [
+    {
+      "code": "MODEL_DECLINED",
+      "message": "模型声明无法完成：no_valid_ingredients 冰箱中无 life_level 为 ok/warn/critical 的可用食材；所有标为 expired 或 needs_confirm 的食材均不可使用（规则2、4）；花生酱虽为 ok 状态，但用户过敏花生（规则3），不可使用。"
+    }
+  ],
+  "model": "qwen-plus",
+  "mode": "api",
+  "total_steps": 2,
+  "elapsed_ms": 2480,
+  "usage": {
+    "prompt_tokens": 2052,
+    "completion_tokens": 77,
+    "total_tokens": 2129,
+    "calls": 2
+  },
+  "maxSteps": 10,
+  "consumptionAccepted": null,
+  "steps": [
+    {
+      "step": 1,
+      "kind": "tool",
+      "tool": "query_inventory",
+      "args": "{}",
+      "ok": true,
+      "result": "库存 7 项",
+      "latency_ms": 0
+    },
+    {
+      "step": 2,
+      "kind": "final",
+      "latency_ms": 1748
+    }
+  ],
+  "final": {
+    "error": "no_valid_ingredients",
+    "message": "冰箱中无 life_level 为 ok/warn/critical 的可用食材；所有标为 expired 或 needs_confirm 的食材均不可使用（规则2、4）；花生酱虽为 ok 状态，但用户过敏花生（规则3），不可使用。"
+  }
+}

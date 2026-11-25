@@ -1,0 +1,94 @@
+{
+  "task_id": "T1795483698092-h769",
+  "task": "我和室友两个人吃，清淡点，优先用快过期的",
+  "variant": "v2",
+  "status": "completed",
+  "success": true,
+  "success_issues": [],
+  "model": "qwen-plus",
+  "mode": "api",
+  "total_steps": 5,
+  "elapsed_ms": 10166,
+  "usage": {
+    "prompt_tokens": 6960,
+    "completion_tokens": 387,
+    "total_tokens": 7347,
+    "calls": 5
+  },
+  "maxSteps": 10,
+  "consumptionAccepted": true,
+  "steps": [
+    {
+      "step": 1,
+      "kind": "tool",
+      "tool": "query_inventory",
+      "args": "{}",
+      "ok": true,
+      "result": "库存 8 项",
+      "latency_ms": 1
+    },
+    {
+      "step": 2,
+      "kind": "tool",
+      "tool": "search_recipe",
+      "args": "{\"ingredients\":[\"豆腐\",\"鸡蛋\"],\"top_k\":3}",
+      "ok": true,
+      "result": "检索到 3 条",
+      "latency_ms": 4
+    },
+    {
+      "step": 3,
+      "kind": "tool",
+      "tool": "search_recipe",
+      "args": "{\"ingredients\":[\"豆腐\",\"生姜\"],\"top_k\":3}",
+      "ok": true,
+      "result": "检索到 3 条",
+      "latency_ms": 2
+    },
+    {
+      "step": 4,
+      "kind": "tool",
+      "tool": "mark_consumed",
+      "args": {
+        "items": "豆腐×1盒、生姜×0.5块"
+      },
+      "ok": true,
+      "result": "已消耗 豆腐、生姜",
+      "latency_ms": 25
+    },
+    {
+      "step": 5,
+      "kind": "final",
+      "latency_ms": 6981
+    }
+  ],
+  "final": {
+    "title": "姜香煎豆腐",
+    "servings": 2,
+    "reason": "优先使用 life_level=critical 的豆腐（剩余2天）与 life_level=ok 的生姜（可去腥增香），符合清淡口味、20分钟内可完成，且不涉及花生及任何忌口食材。",
+    "cooking_minutes": 15,
+    "used_items": [
+      {
+        "name": "豆腐",
+        "quantity": 1,
+        "unit": "盒"
+      },
+      {
+        "name": "生姜",
+        "quantity": 0.5,
+        "unit": "块"
+      }
+    ],
+    "steps": [
+      "1. 豆腐切约1.5cm厚方块，沸水中焯烫1分钟捞出沥干；",
+      "2. 生姜切薄片或细丝备用；",
+      "3. 平底锅烧热，加少量油，放入姜片小火煸出香味；",
+      "4. 将豆腐块平铺入锅，中火煎至两面微黄、表面略带焦边；",
+      "5. 撒少许盐（可选白胡椒粉提鲜），翻匀后关火，静置1分钟让余温入味即可装盘。"
+    ],
+    "references": [
+      "KB-08"
+    ],
+    "notes": "本菜清淡少油，无酱料添加，突出豆腐本味与姜香；若想增加蔬菜摄入，可同步清炒青菜（库存有1把，life_level=ok）作为配菜，总时长仍控制在20分钟内。"
+  }
+}

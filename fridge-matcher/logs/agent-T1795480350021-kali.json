@@ -1,0 +1,88 @@
+{
+  "task_id": "T1795480350021-kali",
+  "task": "我和室友两个人吃，清淡点，优先用快过期的",
+  "variant": "v1",
+  "status": "completed",
+  "success": true,
+  "success_issues": [],
+  "model": "qwen-plus",
+  "mode": "api",
+  "total_steps": 4,
+  "elapsed_ms": 8870,
+  "usage": {
+    "prompt_tokens": 4069,
+    "completion_tokens": 336,
+    "total_tokens": 4405,
+    "calls": 4
+  },
+  "maxSteps": 8,
+  "consumptionAccepted": true,
+  "steps": [
+    {
+      "step": 1,
+      "kind": "tool",
+      "tool": "query_inventory",
+      "args": "{}",
+      "ok": true,
+      "result": "库存 8 项",
+      "latency_ms": 0
+    },
+    {
+      "step": 2,
+      "kind": "tool",
+      "tool": "search_recipe",
+      "args": "{\"ingredients\":[\"豆腐\",\"鸡蛋\",\"番茄\"],\"top_k\":3}",
+      "ok": true,
+      "result": "检索到 3 条",
+      "latency_ms": 1
+    },
+    {
+      "step": 3,
+      "kind": "tool",
+      "tool": "mark_consumed",
+      "args": {
+        "items": "豆腐×1盒、鸡蛋×3枚、番茄×2个"
+      },
+      "ok": true,
+      "result": "已消耗 豆腐、鸡蛋、番茄",
+      "latency_ms": 15
+    },
+    {
+      "step": 4,
+      "kind": "final",
+      "latency_ms": 6059
+    }
+  ],
+  "final": {
+    "title": "番茄炒蛋",
+    "reason": "优先消耗临期食材：豆腐（critical，剩2天）、鸡蛋（warn，剩4天）、番茄（ok，但库存充足且易搭配）；符合清淡口味、2人份、20分钟内完成；不含花生；做法简单家常。",
+    "cooking_minutes": 15,
+    "used_items": [
+      {
+        "name": "豆腐",
+        "quantity": 1,
+        "unit": "盒"
+      },
+      {
+        "name": "鸡蛋",
+        "quantity": 3,
+        "unit": "枚"
+      },
+      {
+        "name": "番茄",
+        "quantity": 2,
+        "unit": "个"
+      }
+    ],
+    "steps": [
+      "1. 番茄洗净切滚刀块，豆腐切小方块，鸡蛋打入碗中加少许盐搅匀；",
+      "2. 热锅少油，倒入蛋液炒至凝固盛出备用；",
+      "3. 锅中再加少许油，下番茄块中火翻炒至出沙出汁（约2分钟）；",
+      "4. 加入豆腐块轻轻翻炒1分钟，再倒入炒好的鸡蛋，轻拌均匀；",
+      "5. 尝味后仅加少量盐和白胡椒粉调味，不加酱油或重味调料，保持清淡。"
+    ],
+    "references": [
+      "KB-07"
+    ]
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "task_id": "T1795483398562-5k2a",
+  "task": "用豆腐和鸡蛋做一道菜，清淡一点",
+  "variant": "v1",
+  "status": "failed",
+  "success": false,
+  "success_issues": [
+    {
+      "code": "CONSUMPTION_MISMATCH",
+      "message": "用户已同意记录消耗，但库存消耗记录与 used_items 不一致"
+    }
+  ],
+  "model": "qwen-plus",
+  "mode": "api",
+  "total_steps": 4,
+  "elapsed_ms": 10146,
+  "usage": {
+    "prompt_tokens": 4096,
+    "completion_tokens": 396,
+    "total_tokens": 4492,
+    "calls": 4
+  },
+  "maxSteps": 8,
+  "consumptionAccepted": true,
+  "steps": [
+    {
+      "step": 1,
+      "kind": "tool",
+      "tool": "query_inventory",
+      "args": "{}",
+      "ok": true,
+      "result": "库存 8 项",
+      "latency_ms": 1
+    },
+    {
+      "step": 2,
+      "kind": "tool",
+      "tool": "search_recipe",
+      "args": "{\"ingredients\":[\"豆腐\",\"鸡蛋\"],\"top_k\":3}",
+      "ok": true,
+      "result": "检索到 3 条",
+      "latency_ms": 2
+    },
+    {
+      "step": 3,
+      "kind": "tool",
+      "tool": "mark_consumed",
+      "args": {
+        "items": "豆腐×1盒、鸡蛋×2枚"
+      },
+      "ok": true,
+      "result": "已消耗 豆腐、鸡蛋",
+      "latency_ms": 17
+    },
+    {
+      "step": 4,
+      "kind": "final",
+      "latency_ms": 7545
+    }
+  ],
+  "final": {
+    "title": "姜香煎豆腐配蛋花汤",
+    "servings": 1,
+    "reason": "优先消耗 life_level=critical 的豆腐（剩余2天）与 life_level=warn 的鸡蛋（剩余4天），符合清淡口味、20分钟内完成要求；全程不使用花生及花生制品，规避过敏风险。",
+    "cooking_minutes": 15,
+    "used_items": [
+      {
+        "name": "豆腐",
+        "quantity": 1,
+        "unit": "盒"
+      },
+      {
+        "name": "鸡蛋",
+        "quantity": 2,
+        "unit": "枚"
+      },
+      {
+        "name": "生姜",
+        "quantity": 0.5,
+        "unit": "块"
+      }
+    ],
+    "steps": [
+      "1. 豆腐切1.5cm厚片，沸水焯烫1分钟去豆腥，捞出沥干；",
+      "2. 生姜切细丝；热锅加少许油，中火下姜丝爆香，放入豆腐片小火慢煎至两面微黄；",
+      "3. 加入半碗清水、少许盐（约1/4茶匙），盖盖焖煮3分钟入味；",
+      "4. 另起小锅烧半碗水，水沸后淋入1个打散的鸡蛋，用筷子轻搅成蛋花，关火；",
+      "5. 将煎豆腐连汤盛入碗中，浇上蛋花汤，静置1分钟即可食用。"
+    ],
+    "references": [
+      "KB-08",
+      "KB-11"
+    ],
+    "notes": "豆腐焯水可延长保存安全性，煎制时避免频繁翻动以防碎裂；蛋花汤不加胡椒粉等刺激性调料，保持清淡本味。"
+  }
+}

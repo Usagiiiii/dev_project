@@ -1,0 +1,36 @@
+{
+  "task_id": "T1795483687418-dl2o",
+  "task": "帮我点个外卖",
+  "variant": "v2",
+  "status": "failed",
+  "success": false,
+  "success_issues": [
+    {
+      "code": "MODEL_DECLINED",
+      "message": "模型声明无法完成：task_not_supported 本智能体仅支持基于冰箱库存的自主料理方案生成，不支持外卖点单服务。如需推荐适合清淡口味、20分钟内可完成的家常菜，请提供冰箱当前食材信息，我将为您匹配最优方案。"
+    }
+  ],
+  "model": "qwen-plus",
+  "mode": "api",
+  "total_steps": 1,
+  "elapsed_ms": 1836,
+  "usage": {
+    "prompt_tokens": 927,
+    "completion_tokens": 64,
+    "total_tokens": 991,
+    "calls": 1
+  },
+  "maxSteps": 10,
+  "consumptionAccepted": null,
+  "steps": [
+    {
+      "step": 1,
+      "kind": "final",
+      "latency_ms": 1814
+    }
+  ],
+  "final": {
+    "error": "task_not_supported",
+    "message": "本智能体仅支持基于冰箱库存的自主料理方案生成，不支持外卖点单服务。如需推荐适合清淡口味、20分钟内可完成的家常菜，请提供冰箱当前食材信息，我将为您匹配最优方案。"
+  }
+}

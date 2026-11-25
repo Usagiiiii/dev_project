@@ -1,0 +1,30 @@
+{
+  "task_id": "T1795483908477-jri6",
+  "task": "我和室友两个人吃，清淡点，优先用快过期的",
+  "variant": "v2",
+  "status": "llm_failed",
+  "success": false,
+  "success_issues": [],
+  "model": null,
+  "mode": null,
+  "total_steps": 1,
+  "elapsed_ms": 43,
+  "usage": {
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "calls": 0
+  },
+  "maxSteps": 10,
+  "consumptionAccepted": null,
+  "steps": [
+    {
+      "step": 1,
+      "kind": "llm_error",
+      "error_code": "LLM_NETWORK_ERROR",
+      "message": "网络请求失败：fetch failed",
+      "latency_ms": 22
+    }
+  ],
+  "final": null
+}

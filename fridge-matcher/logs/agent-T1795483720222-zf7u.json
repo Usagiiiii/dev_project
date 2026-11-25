@@ -1,0 +1,96 @@
+{
+  "task_id": "T1795483720222-zf7u",
+  "task": "用豆腐和鸡蛋做一道菜，清淡一点",
+  "variant": "v2",
+  "status": "failed",
+  "success": false,
+  "success_issues": [
+    {
+      "code": "CONSUMPTION_MISMATCH",
+      "message": "用户已同意记录消耗，但库存消耗记录与 used_items 不一致"
+    }
+  ],
+  "model": "qwen-plus",
+  "mode": "api",
+  "total_steps": 4,
+  "elapsed_ms": 10613,
+  "usage": {
+    "prompt_tokens": 4972,
+    "completion_tokens": 409,
+    "total_tokens": 5381,
+    "calls": 4
+  },
+  "maxSteps": 10,
+  "consumptionAccepted": true,
+  "steps": [
+    {
+      "step": 1,
+      "kind": "tool",
+      "tool": "query_inventory",
+      "args": "{}",
+      "ok": true,
+      "result": "库存 8 项",
+      "latency_ms": 1
+    },
+    {
+      "step": 2,
+      "kind": "tool",
+      "tool": "search_recipe",
+      "args": "{\"ingredients\":[\"豆腐\",\"鸡蛋\"],\"top_k\":3}",
+      "ok": true,
+      "result": "检索到 3 条",
+      "latency_ms": 4
+    },
+    {
+      "step": 3,
+      "kind": "tool",
+      "tool": "mark_consumed",
+      "args": {
+        "items": "豆腐×1盒、鸡蛋×2枚"
+      },
+      "ok": true,
+      "result": "已消耗 豆腐、鸡蛋",
+      "latency_ms": 24
+    },
+    {
+      "step": 4,
+      "kind": "final",
+      "latency_ms": 7816
+    }
+  ],
+  "final": {
+    "title": "姜香嫩豆腐蒸蛋",
+    "servings": 1,
+    "reason": "优先使用临期食材：豆腐 life_level=critical（剩余2天），鸡蛋 life_level=warn（剩余4天）；做法清淡、无重油重盐，仅用姜末与少量盐提味，符合用户‘清淡’偏好；全程蒸制，耗时约15分钟，满足≤20分钟要求；不含花生及花生制品。",
+    "cooking_minutes": 15,
+    "used_items": [
+      {
+        "name": "豆腐",
+        "quantity": 1,
+        "unit": "盒"
+      },
+      {
+        "name": "鸡蛋",
+        "quantity": 2,
+        "unit": "枚"
+      },
+      {
+        "name": "生姜",
+        "quantity": 0.5,
+        "unit": "块"
+      }
+    ],
+    "steps": [
+      "1. 豆腐切小丁，放入碗底；生姜去皮磨成细末，撒在豆腐上；",
+      "2. 鸡蛋打散，加1.5倍温水（约120ml）、少许盐搅匀，滤去泡沫后轻轻倒入豆腐碗中；",
+      "3. 盖保鲜膜（扎数个小孔）或盖盘子，水沸后上锅中火蒸12–15分钟至蛋液凝固；",
+      "4. 取出稍晾，可淋几滴香油（非必需，若用户无香油可省略）；",
+      "5. 用勺轻拌匀即可食用。"
+    ],
+    "references": [
+      "KB-11",
+      "KB-08"
+    ],
+    "notes": "本菜清淡软嫩，适合单人快速料理；若想增加蔬菜，可用库存中青菜切碎撒在蒸蛋表面同蒸2分钟。"
+  }
+}

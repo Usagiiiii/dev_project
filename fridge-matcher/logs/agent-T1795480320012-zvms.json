@@ -1,0 +1,45 @@
+{
+  "task_id": "T1795480320012-zvms",
+  "task": "随便做点吃的",
+  "variant": "v1",
+  "status": "failed",
+  "success": false,
+  "success_issues": [
+    {
+      "code": "MODEL_DECLINED",
+      "message": "模型声明无法完成：no_valid_ingredients 冰箱中无可用食材：生菜状态为 needs_confirm（需人工确认是否可食），洋葱已过期（expired），均不可用于烹饪。请检查并更新库存后重试。"
+    }
+  ],
+  "model": "qwen-plus",
+  "mode": "api",
+  "total_steps": 2,
+  "elapsed_ms": 2419,
+  "usage": {
+    "prompt_tokens": 1470,
+    "completion_tokens": 64,
+    "total_tokens": 1534,
+    "calls": 2
+  },
+  "maxSteps": 8,
+  "consumptionAccepted": null,
+  "steps": [
+    {
+      "step": 1,
+      "kind": "tool",
+      "tool": "query_inventory",
+      "args": "{}",
+      "ok": true,
+      "result": "库存 2 项",
+      "latency_ms": 1
+    },
+    {
+      "step": 2,
+      "kind": "final",
+      "latency_ms": 1476
+    }
+  ],
+  "final": {
+    "error": "no_valid_ingredients",
+    "message": "冰箱中无可用食材：生菜状态为 needs_confirm（需人工确认是否可食），洋葱已过期（expired），均不可用于烹饪。请检查并更新库存后重试。"
+  }
+}

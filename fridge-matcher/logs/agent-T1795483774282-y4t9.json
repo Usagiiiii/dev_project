@@ -1,0 +1,59 @@
+{
+  "task_id": "T1795483774282-y4t9",
+  "task": "10 分钟内能快速做点吃的吗",
+  "variant": "v2",
+  "status": "llm_failed",
+  "success": false,
+  "success_issues": [],
+  "model": "qwen-plus",
+  "mode": "api",
+  "total_steps": 4,
+  "elapsed_ms": 131335,
+  "usage": {
+    "prompt_tokens": 3262,
+    "completion_tokens": 68,
+    "total_tokens": 3330,
+    "calls": 3
+  },
+  "maxSteps": 10,
+  "consumptionAccepted": true,
+  "steps": [
+    {
+      "step": 1,
+      "kind": "tool",
+      "tool": "query_inventory",
+      "args": "{}",
+      "ok": true,
+      "result": "库存 2 项",
+      "latency_ms": 1
+    },
+    {
+      "step": 2,
+      "kind": "tool",
+      "tool": "search_recipe",
+      "args": "{\"ingredients\":[\"鸡蛋\",\"青菜\"],\"top_k\":3}",
+      "ok": true,
+      "result": "检索到 3 条",
+      "latency_ms": 2
+    },
+    {
+      "step": 3,
+      "kind": "tool",
+      "tool": "mark_consumed",
+      "args": {
+        "items": "鸡蛋×2枚、青菜×1把"
+      },
+      "ok": true,
+      "result": "已消耗 鸡蛋、青菜",
+      "latency_ms": 3985
+    },
+    {
+      "step": 4,
+      "kind": "llm_error",
+      "error_code": "LLM_NETWORK_ERROR",
+      "message": "网络请求失败：fetch failed",
+      "latency_ms": 123523
+    }
+  ],
+  "final": null
+}

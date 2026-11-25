@@ -1,0 +1,83 @@
+{
+  "task_id": "T1795480541928-9b7k",
+  "task": "想喝个汤，主要用青菜和鸡蛋",
+  "variant": "v1",
+  "status": "completed",
+  "success": true,
+  "success_issues": [],
+  "model": "qwen-plus",
+  "mode": "api",
+  "total_steps": 4,
+  "elapsed_ms": 8173,
+  "usage": {
+    "prompt_tokens": 4117,
+    "completion_tokens": 310,
+    "total_tokens": 4427,
+    "calls": 4
+  },
+  "maxSteps": 8,
+  "consumptionAccepted": true,
+  "steps": [
+    {
+      "step": 1,
+      "kind": "tool",
+      "tool": "query_inventory",
+      "args": "{}",
+      "ok": true,
+      "result": "库存 8 项",
+      "latency_ms": 1
+    },
+    {
+      "step": 2,
+      "kind": "tool",
+      "tool": "search_recipe",
+      "args": "{\"ingredients\":[\"青菜\",\"鸡蛋\"],\"top_k\":3}",
+      "ok": true,
+      "result": "检索到 3 条",
+      "latency_ms": 6
+    },
+    {
+      "step": 3,
+      "kind": "tool",
+      "tool": "mark_consumed",
+      "args": {
+        "items": "青菜×1把、鸡蛋×2枚"
+      },
+      "ok": true,
+      "result": "已消耗 青菜、鸡蛋",
+      "latency_ms": 16
+    },
+    {
+      "step": 4,
+      "kind": "final",
+      "latency_ms": 5738
+    }
+  ],
+  "final": {
+    "title": "青菜蛋花汤",
+    "reason": "目标为清淡汤品，主料需青菜和鸡蛋；库存中青菜（ok，27天）与鸡蛋（warn，4天）均可用，且鸡蛋属临期需优先消耗；KB-06菜谱完全匹配需求，用时15分钟＜20分钟限制，无花生成分，符合清淡口味与单人份量。",
+    "cooking_minutes": 15,
+    "used_items": [
+      {
+        "name": "青菜",
+        "quantity": 1,
+        "unit": "把"
+      },
+      {
+        "name": "鸡蛋",
+        "quantity": 2,
+        "unit": "枚"
+      }
+    ],
+    "steps": [
+      "1. 青菜洗净，切成约3厘米长的段；",
+      "2. 锅中加入约500ml清水，大火烧开；",
+      "3. 水沸后放入青菜段，煮约1分钟至变软；",
+      "4. 鸡蛋打入碗中搅散，缓缓淋入锅中，用筷子轻搅形成蛋花；",
+      "5. 加盐调味（约1/4茶匙），关火盛出即可。"
+    ],
+    "references": [
+      "KB-06"
+    ]
+  }
+}

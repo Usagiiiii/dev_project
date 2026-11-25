@@ -1,0 +1,94 @@
+{
+  "task_id": "T1795483550276-ahd9",
+  "task": "用冰箱里的临期食材做今晚的菜",
+  "variant": "v2",
+  "status": "completed",
+  "success": true,
+  "success_issues": [],
+  "model": "qwen-plus",
+  "mode": "api",
+  "total_steps": 5,
+  "elapsed_ms": 9469,
+  "usage": {
+    "prompt_tokens": 6940,
+    "completion_tokens": 360,
+    "total_tokens": 7300,
+    "calls": 5
+  },
+  "maxSteps": 10,
+  "consumptionAccepted": true,
+  "steps": [
+    {
+      "step": 1,
+      "kind": "tool",
+      "tool": "query_inventory",
+      "args": "{}",
+      "ok": true,
+      "result": "库存 8 项",
+      "latency_ms": 1
+    },
+    {
+      "step": 2,
+      "kind": "tool",
+      "tool": "search_recipe",
+      "args": "{\"ingredients\":[\"豆腐\",\"鸡蛋\"],\"top_k\":3}",
+      "ok": true,
+      "result": "检索到 3 条",
+      "latency_ms": 3
+    },
+    {
+      "step": 3,
+      "kind": "tool",
+      "tool": "search_recipe",
+      "args": "{\"ingredients\":[\"豆腐\",\"生姜\"],\"top_k\":3}",
+      "ok": true,
+      "result": "检索到 3 条",
+      "latency_ms": 1
+    },
+    {
+      "step": 4,
+      "kind": "tool",
+      "tool": "mark_consumed",
+      "args": {
+        "items": "豆腐×1盒、生姜×0.5块"
+      },
+      "ok": true,
+      "result": "已消耗 豆腐、生姜",
+      "latency_ms": 22
+    },
+    {
+      "step": 5,
+      "kind": "final",
+      "latency_ms": 6325
+    }
+  ],
+  "final": {
+    "title": "姜汁煎豆腐",
+    "servings": 1,
+    "reason": "优先使用临期食材：豆腐剩余2天（critical），生姜为ok状态且可提升风味与去腥；做法清淡、无花生、全程约15分钟，符合用户要求。",
+    "cooking_minutes": 15,
+    "used_items": [
+      {
+        "name": "豆腐",
+        "quantity": 1,
+        "unit": "盒"
+      },
+      {
+        "name": "生姜",
+        "quantity": 0.5,
+        "unit": "块"
+      }
+    ],
+    "steps": [
+      "将豆腐切成1.5cm厚方块，沸水中焯烫1分钟捞出沥干；",
+      "生姜去皮，用擦丝器磨成姜蓉，挤出约1茶匙姜汁备用；",
+      "平底锅烧热放少许油（约3g），放入豆腐块中小火慢煎至两面微黄；",
+      "淋入姜汁，轻轻晃动锅身使汁液均匀裹覆，再煎30秒即可出锅；",
+      "装盘后可撒少许白胡椒粉提味（非必需，保持清淡可省略）。"
+    ],
+    "references": [
+      "KB-08"
+    ],
+    "notes": "本菜清淡少油，突出豆腐本味与姜香；若想增加蔬菜摄入，可同步清炒青菜（库存有1把，剩余27天）作为配菜。"
+  }
+}

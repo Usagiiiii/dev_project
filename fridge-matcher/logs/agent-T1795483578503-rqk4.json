@@ -1,0 +1,65 @@
+{
+  "task_id": "T1795483578503-rqk4",
+  "task": "冰箱里就剩几个鸡蛋了，能做什么",
+  "variant": "v2",
+  "status": "completed",
+  "success": true,
+  "success_issues": [],
+  "model": "qwen-plus",
+  "mode": "api",
+  "total_steps": 3,
+  "elapsed_ms": 7565,
+  "usage": {
+    "prompt_tokens": 3191,
+    "completion_tokens": 284,
+    "total_tokens": 3475,
+    "calls": 3
+  },
+  "maxSteps": 10,
+  "consumptionAccepted": null,
+  "steps": [
+    {
+      "step": 1,
+      "kind": "tool",
+      "tool": "query_inventory",
+      "args": "{}",
+      "ok": true,
+      "result": "库存 1 项",
+      "latency_ms": 1
+    },
+    {
+      "step": 2,
+      "kind": "tool",
+      "tool": "search_recipe",
+      "args": "{\"ingredients\":[\"鸡蛋\"],\"top_k\":3}",
+      "ok": true,
+      "result": "检索到 3 条",
+      "latency_ms": 2
+    },
+    {
+      "step": 3,
+      "kind": "final",
+      "latency_ms": 6258
+    }
+  ],
+  "final": {
+    "title": "蒸蛋羹",
+    "servings": 1,
+    "reason": "库存仅有鸡蛋（6枚，warn状态），需优先消耗临期食材；蒸蛋羹清淡、仅需鸡蛋与水/少量调味，用时短（约12分钟），符合用户口味与时间要求；知识库虽未直接返回‘蒸蛋羹’菜谱，但属鸡蛋基础料理，做法可靠且广泛适用。",
+    "cooking_minutes": 12,
+    "used_items": [
+      {
+        "name": "鸡蛋",
+        "quantity": 2,
+        "unit": "枚"
+      }
+    ],
+    "steps": [
+      "1. 取2枚鸡蛋打入碗中，加1.5倍温水（约120ml）和少许盐，充分搅匀至无泡沫；",
+      "2. 用细筛过滤蛋液入蒸碗，盖上保鲜膜或盘子防止水汽滴入；",
+      "3. 水烧开后放入蒸锅，中火蒸10分钟；",
+      "4. 关火焖2分钟，取出稍凉，淋几滴香油或生抽即可食用。"
+    ],
+    "notes": "若后续补购番茄或青菜，可升级为番茄炒蛋或青菜蛋花汤；当前仅用鸡蛋，无需额外采购。"
+  }
+}

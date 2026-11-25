@@ -14,7 +14,9 @@
     "rag": "node scripts/rag-demo.js",
     "rag-compare": "node scripts/rag-compare.js",
     "agent": "node scripts/agent-demo.js",
-    "tool-demo": "node scripts/tool-demo.js"
+    "tool-demo": "node scripts/tool-demo.js",
+    "eval": "node scripts/eval.js",
+    "eval:compare": "node scripts/eval-compare.js"
   },
   "engines": {
     "node": ">=22.5.0"

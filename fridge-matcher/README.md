@@ -54,6 +54,47 @@ npm run test:rag                                    # RAG 单元测试
 
 详细说明见《实验5-LLM-Context-RAG-实现说明.md》。
 
+## 实验6：工具调用、Agent 与 Harness（已接入真实 API）
+
+- 工具注册表与参数校验：`src/services/tools.js`（`query_inventory` / `search_recipe` / `mark_consumed`，写操作须确认）
+- Agent 提示词与输出解析：`src/services/agent.js`
+- 运行时循环与结果复核：`src/services/harness.js`（`runAgentTask` / `checkSuccess` S1~S7）
+- 运行日志：`logs/agent-<task_id>.json`
+
+```powershell
+npm run agent -- "用冰箱里的临期食材做今晚的菜，并记录消耗"   # CLI 闭环演示
+npm run tool-demo                                            # 工具直测
+npm run test:agent                                           # Agent/Harness 测试
+```
+
+## 实验7：核心 AI 能力原型与评测（V1 初版 + V2 修订版开关）
+
+- 集中配置（模型名、Prompt 版本、参数、V1/V2 开关、费用口径）：`src/config/aiConfig.js`
+- 统一评测集（12 例 / 6 场景，相对日期可复现）：`data/eval-set.json`
+- 评测执行器（同一批输入对比 rule / llm / agent）：`scripts/eval.js`
+- 人工判断列填充：`scripts/annotate-human-judge.js`
+- 多批次汇总（V1/V2 逐例通过次数、均值、稳定性）：`scripts/eval-compare.js`
+- 评测结果：`data/eval-result-v1.json`（三系统代表批，含 `runs[].human_judge`）+ `-run2/-run3.json`；`data/eval-result-v2-run1/-run2/-run3.json`（`run1` 含人工判断）
+
+```powershell
+# V1 三系统同批 + 追加两批（agent）
+npm run eval -- --systems=rule,llm,agent --variant=v1 --out=data/eval-result-v1.json
+node scripts/annotate-human-judge.js data/eval-result-v1.json
+npm run eval -- --systems=agent --variant=v1 --out=data/eval-result-v1-run2.json
+npm run eval -- --systems=agent --variant=v1 --out=data/eval-result-v1-run3.json
+
+# V2 三批 + 人工判断
+npm run eval -- --systems=agent --variant=v2 --out=data/eval-result-v2-run1.json
+node scripts/annotate-human-judge.js data/eval-result-v2-run1.json
+npm run eval -- --systems=agent --variant=v2 --out=data/eval-result-v2-run2.json
+npm run eval -- --systems=agent --variant=v2 --out=data/eval-result-v2-run3.json
+
+# 汇总 V1/V2（3 批 × 12 例）
+node scripts/eval-compare.js
+```
+
+评测使用独立库 `data/eval-fridge.db`（每个用例前重建库存与偏好），不影响主库 `data/fridge.db`。真实模型有随机性，单批 12 例的通过数会在 9~12 之间波动，结论以 3 批合并的 36 次运行为准。V2 相对 V1 的 5 项改动：工具结果缓存、S7 时间预算、单食材放宽（提示词第 11 条）、S8 份量与临期一致、步数预算 8→10（`VARIANTS` 中可逐项开关）。
+
 ## 目录职责
 
 | 路径 | 职责 |

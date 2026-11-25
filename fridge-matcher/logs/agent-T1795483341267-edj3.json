@@ -1,0 +1,73 @@
+{
+  "task_id": "T1795483341267-edj3",
+  "task": "10 分钟内能快速做点吃的吗",
+  "variant": "v1",
+  "status": "completed",
+  "success": true,
+  "success_issues": [],
+  "model": "qwen-plus",
+  "mode": "api",
+  "total_steps": 3,
+  "elapsed_ms": 7401,
+  "usage": {
+    "prompt_tokens": 2605,
+    "completion_tokens": 265,
+    "total_tokens": 2870,
+    "calls": 3
+  },
+  "maxSteps": 8,
+  "consumptionAccepted": null,
+  "steps": [
+    {
+      "step": 1,
+      "kind": "tool",
+      "tool": "query_inventory",
+      "args": "{}",
+      "ok": true,
+      "result": "库存 2 项",
+      "latency_ms": 0
+    },
+    {
+      "step": 2,
+      "kind": "tool",
+      "tool": "search_recipe",
+      "args": "{\"ingredients\":[\"鸡蛋\",\"青菜\"],\"top_k\":3}",
+      "ok": true,
+      "result": "检索到 3 条",
+      "latency_ms": 1
+    },
+    {
+      "step": 3,
+      "kind": "final",
+      "latency_ms": 5447
+    }
+  ],
+  "final": {
+    "title": "青菜蛋花汤",
+    "servings": 1,
+    "reason": "库存仅有鸡蛋（warn）和青菜（ok），二者组合可快速制作清淡汤品；KB-06 明确支持该做法，且符合10分钟内完成目标（实际需约8分钟）",
+    "cooking_minutes": 8,
+    "used_items": [
+      {
+        "name": "鸡蛋",
+        "quantity": 2,
+        "unit": "枚"
+      },
+      {
+        "name": "青菜",
+        "quantity": 1,
+        "unit": "把"
+      }
+    ],
+    "steps": [
+      "1. 小锅中加入300ml清水，大火烧开；",
+      "2. 青菜洗净切段，水开后下入青菜，煮1分钟至变软；",
+      "3. 鸡蛋打入碗中搅散，缓慢淋入沸水中，用筷子轻搅形成蛋花；",
+      "4. 关火，加少许盐调味（约1/8茶匙），稍静置10秒即可盛出。"
+    ],
+    "references": [
+      "KB-06"
+    ],
+    "notes": "全程无需油炒，清淡无负担；若想更鲜可滴2滴香油，非必需。"
+  }
+}

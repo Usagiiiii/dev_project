@@ -1,0 +1,94 @@
+{
+  "task_id": "T1795483623937-s5mr",
+  "task": "我和室友两个人吃，清淡点，优先用快过期的",
+  "variant": "v2",
+  "status": "completed",
+  "success": true,
+  "success_issues": [],
+  "model": "qwen-plus",
+  "mode": "api",
+  "total_steps": 5,
+  "elapsed_ms": 9530,
+  "usage": {
+    "prompt_tokens": 6960,
+    "completion_tokens": 365,
+    "total_tokens": 7325,
+    "calls": 5
+  },
+  "maxSteps": 10,
+  "consumptionAccepted": true,
+  "steps": [
+    {
+      "step": 1,
+      "kind": "tool",
+      "tool": "query_inventory",
+      "args": "{}",
+      "ok": true,
+      "result": "库存 8 项",
+      "latency_ms": 1
+    },
+    {
+      "step": 2,
+      "kind": "tool",
+      "tool": "search_recipe",
+      "args": "{\"ingredients\":[\"豆腐\",\"鸡蛋\"],\"top_k\":3}",
+      "ok": true,
+      "result": "检索到 3 条",
+      "latency_ms": 3
+    },
+    {
+      "step": 3,
+      "kind": "tool",
+      "tool": "search_recipe",
+      "args": "{\"ingredients\":[\"豆腐\",\"生姜\"],\"top_k\":3}",
+      "ok": true,
+      "result": "检索到 3 条",
+      "latency_ms": 2
+    },
+    {
+      "step": 4,
+      "kind": "tool",
+      "tool": "mark_consumed",
+      "args": {
+        "items": "豆腐×1盒、生姜×0.5块"
+      },
+      "ok": true,
+      "result": "已消耗 豆腐、生姜",
+      "latency_ms": 18
+    },
+    {
+      "step": 5,
+      "kind": "final",
+      "latency_ms": 6359
+    }
+  ],
+  "final": {
+    "title": "姜香煎豆腐",
+    "servings": 2,
+    "reason": "优先使用临期食材：豆腐剩余2天（critical），生姜虽为ok但可辅助去腥提鲜；全程清淡少油，无花生及禁忌成分；烹饪时间≤20分钟",
+    "cooking_minutes": 15,
+    "used_items": [
+      {
+        "name": "豆腐",
+        "quantity": 1,
+        "unit": "盒"
+      },
+      {
+        "name": "生姜",
+        "quantity": 0.5,
+        "unit": "块"
+      }
+    ],
+    "steps": [
+      "1. 豆腐切约1.5cm厚方块，沸水加少许盐焯烫1分钟，捞出沥干；",
+      "2. 生姜切薄片（约3片）；",
+      "3. 平底锅烧热放少量油，铺姜片小火煸出香味，转中火放入豆腐块，轻压避免碎裂，煎至两面微黄；",
+      "4. 淋入2勺清水、半勺生抽（可选）、少许白胡椒粉，盖盖焖2分钟；",
+      "5. 开盖收汁至微亮，装盘即可。"
+    ],
+    "references": [
+      "KB-08"
+    ],
+    "notes": "本菜清淡原味，不需额外配菜；若想增加蔬菜，可同步清炒青菜（库存有1把，ok状态）作为搭配。"
+  }
+}

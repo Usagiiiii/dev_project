@@ -1,0 +1,36 @@
+{
+  "task_id": "T1795483612412-o5oq",
+  "task": "帮我点个外卖",
+  "variant": "v2",
+  "status": "failed",
+  "success": false,
+  "success_issues": [
+    {
+      "code": "MODEL_DECLINED",
+      "message": "模型声明无法完成：task_not_supported 本系统专注于基于冰箱现有食材的自主料理方案生成，不支持外卖点单服务。如需根据当前库存制作清淡、20分钟内可完成的1人份家常菜，请告知，我将立即为您规划。"
+    }
+  ],
+  "model": "qwen-plus",
+  "mode": "api",
+  "total_steps": 1,
+  "elapsed_ms": 1684,
+  "usage": {
+    "prompt_tokens": 927,
+    "completion_tokens": 62,
+    "total_tokens": 989,
+    "calls": 1
+  },
+  "maxSteps": 10,
+  "consumptionAccepted": null,
+  "steps": [
+    {
+      "step": 1,
+      "kind": "final",
+      "latency_ms": 1674
+    }
+  ],
+  "final": {
+    "error": "task_not_supported",
+    "message": "本系统专注于基于冰箱现有食材的自主料理方案生成，不支持外卖点单服务。如需根据当前库存制作清淡、20分钟内可完成的1人份家常菜，请告知，我将立即为您规划。"
+  }
+}

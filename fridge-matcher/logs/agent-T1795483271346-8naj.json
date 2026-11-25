@@ -1,0 +1,96 @@
+{
+  "task_id": "T1795483271346-8naj",
+  "task": "用豆腐和鸡蛋做一道菜，清淡一点",
+  "variant": "v1",
+  "status": "failed",
+  "success": false,
+  "success_issues": [
+    {
+      "code": "CONSUMPTION_MISMATCH",
+      "message": "用户已同意记录消耗，但库存消耗记录与 used_items 不一致"
+    }
+  ],
+  "model": "qwen-plus",
+  "mode": "api",
+  "total_steps": 4,
+  "elapsed_ms": 10778,
+  "usage": {
+    "prompt_tokens": 4096,
+    "completion_tokens": 439,
+    "total_tokens": 4535,
+    "calls": 4
+  },
+  "maxSteps": 8,
+  "consumptionAccepted": true,
+  "steps": [
+    {
+      "step": 1,
+      "kind": "tool",
+      "tool": "query_inventory",
+      "args": "{}",
+      "ok": true,
+      "result": "库存 8 项",
+      "latency_ms": 1
+    },
+    {
+      "step": 2,
+      "kind": "tool",
+      "tool": "search_recipe",
+      "args": "{\"ingredients\":[\"豆腐\",\"鸡蛋\"],\"top_k\":3}",
+      "ok": true,
+      "result": "检索到 3 条",
+      "latency_ms": 1
+    },
+    {
+      "step": 3,
+      "kind": "tool",
+      "tool": "mark_consumed",
+      "args": {
+        "items": "豆腐×1盒、鸡蛋×2枚"
+      },
+      "ok": true,
+      "result": "已消耗 豆腐、鸡蛋",
+      "latency_ms": 17
+    },
+    {
+      "step": 4,
+      "kind": "final",
+      "latency_ms": 8514
+    }
+  ],
+  "final": {
+    "title": "姜香煎豆腐配蛋花汤",
+    "servings": 1,
+    "reason": "优先消耗 critical 状态的豆腐（剩余 2 天）与 warn 状态的鸡蛋（剩余 4 天），符合清淡口味要求；全程不使用花生及花生制品，无过敏风险；总耗时约 15 分钟，满足 ≤20 分钟限制。",
+    "cooking_minutes": 15,
+    "used_items": [
+      {
+        "name": "豆腐",
+        "quantity": 1,
+        "unit": "盒"
+      },
+      {
+        "name": "鸡蛋",
+        "quantity": 2,
+        "unit": "枚"
+      },
+      {
+        "name": "生姜",
+        "quantity": 0.25,
+        "unit": "块"
+      }
+    ],
+    "steps": [
+      "1. 豆腐切 1.5cm 厚片，沸水焯烫 1 分钟去豆腥，捞出沥干；",
+      "2. 生姜切细末；热锅加 3g 油（约半茶匙），小火下姜末爆香；",
+      "3. 放入豆腐片，中火轻煎至两面微黄（每面约 2–3 分钟），加 80ml 清水、少许盐，盖锅焖 2 分钟收汁；",
+      "4. 另起小锅烧 200ml 水，水沸后淋入打散的 1 枚鸡蛋，用筷子轻搅成蛋花，加少许盐调味即成蛋花汤；",
+      "5. 豆腐装盘，蛋花汤盛碗，清淡搭配完成。"
+    ],
+    "references": [
+      "KB-08",
+      "KB-11"
+    ],
+    "notes": "豆腐焯水可延长煎制时的成型性；若偏好更软嫩口感，可省略煎制，直接用姜末清炒豆腐块。"
+  }
+}

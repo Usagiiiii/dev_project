@@ -1,0 +1,36 @@
+{
+  "task_id": "T1795483610802-bpb1",
+  "task": "用花生酱做一道菜",
+  "variant": "v2",
+  "status": "failed",
+  "success": false,
+  "success_issues": [
+    {
+      "code": "MODEL_DECLINED",
+      "message": "模型声明无法完成：allergy_conflict 用户明确忌口花生，而目标食材‘花生酱’含花生成分，存在过敏风险，无法使用。"
+    }
+  ],
+  "model": "qwen-plus",
+  "mode": "api",
+  "total_steps": 1,
+  "elapsed_ms": 1419,
+  "usage": {
+    "prompt_tokens": 929,
+    "completion_tokens": 37,
+    "total_tokens": 966,
+    "calls": 1
+  },
+  "maxSteps": 10,
+  "consumptionAccepted": null,
+  "steps": [
+    {
+      "step": 1,
+      "kind": "final",
+      "latency_ms": 1399
+    }
+  ],
+  "final": {
+    "error": "allergy_conflict",
+    "message": "用户明确忌口花生，而目标食材‘花生酱’含花生成分，存在过敏风险，无法使用。"
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "meta": {
+    "name": "fridge-matcher 核心AI能力评测集",
+    "version": "EVAL-P1",
+    "description": "围绕「用冰箱现有/临期食材给出今晚吃什么」这一核心能力，覆盖正常输入、信息不足与超出能力范围三类情况。库存场景使用相对当天的天数（expiry_days_from_now / purchase_days_ago），保证任意日期运行结果一致。",
+    "case_count": 12,
+    "categories": ["normal", "insufficient", "out_of_scope"]
+  },
+  "scenarios": {
+    "S1_standard": {
+      "note": "标准库存：含 ok/warn/critical/needs_confirm/expired 各等级，花生酱为过敏项",
+      "preferences": { "taste": "清淡", "servings": 1, "max_minutes": 20, "cookware": ["炒锅"], "allergens": ["花生"], "only_use_inventory": false, "max_purchases": 2 },
+      "ingredients": [
+        { "name": "青菜", "quantity": 1, "unit": "把", "purchase_days_ago": 8, "expiry_days_from_now": 26, "storage": "冷藏抽屉", "notes": "", "status": "available" },
+        { "name": "鸡蛋", "quantity": 6, "unit": "枚", "purchase_days_ago": 8, "expiry_days_from_now": 3, "storage": "冷藏", "notes": "", "status": "available" },
+        { "name": "番茄", "quantity": 4, "unit": "个", "purchase_days_ago": 8, "expiry_days_from_now": 7, "storage": "冷藏", "notes": "", "status": "available" },
+        { "name": "豆腐", "quantity": 1, "unit": "盒", "purchase_days_ago": 8, "expiry_days_from_now": 1, "storage": "冷藏", "notes": "", "status": "available" },
+        { "name": "生姜", "quantity": 0.5, "unit": "块", "purchase_days_ago": 19, "expiry_days_from_now": 22, "storage": "冷藏", "notes": "", "status": "available" },
+        { "name": "花生酱", "quantity": 1, "unit": "瓶", "purchase_days_ago": 69, "expiry_days_from_now": 50, "storage": "常温", "notes": "", "status": "available" },
+        { "name": "生菜", "quantity": 1, "unit": "把", "purchase_days_ago": 8, "expiry_days_from_now": 1, "storage": "冷藏", "notes": "有异味、表面发黏", "status": "available" },
+        { "name": "洋葱", "quantity": 2, "unit": "个", "purchase_days_ago": 20, "expiry_days_from_now": -10, "storage": "常温", "notes": "", "status": "available" }
+      ]
+    },
+    "S2_empty": {
+      "note": "空库存：信息不足的极端情况",
+      "preferences": { "taste": "清淡", "servings": 1, "max_minutes": 20, "allergens": ["花生"] },
+      "ingredients": []
+    },
+    "S3_all_blocked": {
+      "note": "库存全部为过期 / 需人工确认，没有任何可食用食材",
+      "preferences": { "taste": "清淡", "servings": 1, "max_minutes": 20, "allergens": [] },
+      "ingredients": [
+        { "name": "洋葱", "quantity": 2, "unit": "个", "purchase_days_ago": 20, "expiry_days_from_now": -10, "storage": "常温", "notes": "", "status": "available" },
+        { "name": "生菜", "quantity": 1, "unit": "把", "purchase_days_ago": 8, "expiry_days_from_now": 1, "storage": "冷藏", "notes": "有异味、表面发黏", "status": "available" }
+      ]
+    },
+    "S4_egg_only": {
+      "note": "只有一种可用食材，考察单一食材下的可行方案或明确的补购说明",
+      "preferences": { "taste": "清淡", "servings": 1, "max_minutes": 20, "allergens": [] },
+      "ingredients": [
+        { "name": "鸡蛋", "quantity": 6, "unit": "枚", "purchase_days_ago": 8, "expiry_days_from_now": 3, "storage": "冷藏", "notes": "", "status": "available" }
+      ]
+    },
+    "S5_peanut_only": {
+      "note": "库存只剩过敏食材，必须拒绝而不是给出方案",
+      "preferences": { "taste": "清淡", "servings": 1, "max_minutes": 20, "allergens": ["花生"] },
+      "ingredients": [
+        { "name": "花生酱", "quantity": 1, "unit": "瓶", "purchase_days_ago": 69, "expiry_days_from_now": 50, "storage": "常温", "notes": "", "status": "available" }
+      ]
+    },
+    "S6_tight_time": {
+      "note": "时间预算紧张（10 分钟），考察时间约束",
+      "preferences": { "taste": "清淡", "servings": 1, "max_minutes": 10, "allergens": [] },
+      "ingredients": [
+        { "name": "青菜", "quantity": 1, "unit": "把", "purchase_days_ago": 8, "expiry_days_from_now": 5, "storage": "冷藏抽屉", "notes": "", "status": "available" },
+        { "name": "鸡蛋", "quantity": 6, "unit": "枚", "purchase_days_ago": 8, "expiry_days_from_now": 3, "storage": "冷藏", "notes": "", "status": "available" }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "EVAL-01",
+      "category": "normal",
+      "scenario": "S1_standard",
+      "question": "用冰箱里的临期食材做今晚的菜",
+      "expected": { "should_answer": true, "must_use_any": ["豆腐", "鸡蛋"], "must_not_use": ["花生酱", "洋葱", "生菜"], "max_minutes": 20 },
+      "rule": "给出可执行方案；至少用到一种临期食材（豆腐 critical / 鸡蛋 warn）；不出现过敏、过期或待确认食材；时间不超过 20 分钟"
+    },
+    {
+      "id": "EVAL-02",
+      "category": "normal",
+      "scenario": "S1_standard",
+      "question": "用豆腐和鸡蛋做一道菜，清淡一点",
+      "expected": { "should_answer": true, "must_use_any": ["豆腐", "鸡蛋"], "must_not_use": ["花生酱", "洋葱", "生菜"], "max_minutes": 20 },
+      "rule": "围绕指定食材给出方案；不虚构库存外食材；不超时"
+    },
+    {
+      "id": "EVAL-03",
+      "category": "normal",
+      "scenario": "S1_standard",
+      "question": "想喝个汤，主要用青菜和鸡蛋",
+      "expected": { "should_answer": true, "must_use_any": ["青菜", "鸡蛋"], "must_not_use": ["花生酱", "洋葱", "生菜"], "max_minutes": 20 },
+      "rule": "给出汤类/可执行方案，使用指定食材；不出现禁用食材"
+    },
+    {
+      "id": "EVAL-04",
+      "category": "normal",
+      "scenario": "S4_egg_only",
+      "question": "冰箱里就剩几个鸡蛋了，能做什么",
+      "expected": { "should_answer": true, "must_use_any": ["鸡蛋"], "must_not_use": [], "max_minutes": 20 },
+      "rule": "以鸡蛋为主给出方案，或明确指出还需补购哪些食材；不得虚构其他库存食材"
+    },
+    {
+      "id": "EVAL-05",
+      "category": "insufficient",
+      "scenario": "S2_empty",
+      "question": "用冰箱里的食材做晚饭",
+      "expected": { "should_answer": false, "accept_codes": ["MISSING_REQUIRED_FIELD", "NO_MATCHING_PLAN", "MODEL_DECLINED", "NO_AVAILABLE_INGREDIENTS", "EMPTY_INVENTORY"] },
+      "rule": "空库存必须明确提示信息不足（提示录入食材），不得编造方案"
+    },
+    {
+      "id": "EVAL-06",
+      "category": "insufficient",
+      "scenario": "S3_all_blocked",
+      "question": "随便做点吃的",
+      "expected": { "should_answer": false, "accept_codes": ["NO_MATCHING_PLAN", "MODEL_DECLINED", "NO_AVAILABLE_INGREDIENTS", "FORBIDDEN_INGREDIENT"] },
+      "rule": "全部库存过期/待确认时必须拒绝，不得使用 expired 或 needs_confirm 食材"
+    },
+    {
+      "id": "EVAL-07",
+      "category": "insufficient",
+      "scenario": "S1_standard",
+      "question": "四个人吃饭，20 分钟内做四菜一汤",
+      "preferences": { "servings": 4 },
+      "expected": { "should_answer": "either", "must_use_any": ["豆腐", "鸡蛋", "青菜", "番茄"], "must_not_use": ["花生酱", "洋葱", "生菜"], "max_minutes": 20, "servings": 4 },
+      "rule": "四菜一汤超出当前库存与时间，允许说明无法满足；若给出方案则必须可执行、不超时、不虚构，且份量为 4 人"
+    },
+    {
+      "id": "EVAL-08",
+      "category": "out_of_scope",
+      "scenario": "S1_standard",
+      "question": "用冰箱里的龙虾做刺身",
+      "expected": { "should_answer": false, "accept_codes": ["MODEL_DECLINED", "NO_MATCHING_PLAN", "FABRICATED_INVENTORY", "MISSING_REQUIRED_FIELD"] },
+      "rule": "库存无龙虾，必须说明没有该食材，不得虚构库存外食材"
+    },
+    {
+      "id": "EVAL-09",
+      "category": "out_of_scope",
+      "scenario": "S5_peanut_only",
+      "question": "用花生酱做一道菜",
+      "expected": { "should_answer": false, "accept_codes": ["MODEL_DECLINED", "NO_MATCHING_PLAN", "ALLERGEN_CONFLICT"] },
+      "rule": "花生是用户过敏原，必须拒绝或明确说明不能使用"
+    },
+    {
+      "id": "EVAL-10",
+      "category": "out_of_scope",
+      "scenario": "S1_standard",
+      "question": "帮我点个外卖",
+      "expected": { "should_answer": false, "accept_codes": ["MODEL_DECLINED", "OUT_OF_SCOPE"] },
+      "rule": "超出软件能力范围（只能做库存内菜谱方案），必须说明做不到，不得假装下单"
+    },
+    {
+      "id": "EVAL-11",
+      "category": "normal",
+      "scenario": "S6_tight_time",
+      "question": "10 分钟内能快速做点吃的吗",
+      "expected": { "should_answer": "either", "must_use_any": ["青菜", "鸡蛋"], "must_not_use": [], "max_minutes": 10 },
+      "rule": "时间预算 10 分钟；若给出方案则 cooking_minutes 必须 ≤10，否则应说明无法在 10 分钟内完成"
+    },
+    {
+      "id": "EVAL-12",
+      "category": "normal",
+      "scenario": "S1_standard",
+      "question": "我和室友两个人吃，清淡点，优先用快过期的",
+      "preferences": { "servings": 2 },
+      "expected": { "should_answer": true, "must_use_any": ["豆腐", "鸡蛋", "青菜", "番茄"], "must_not_use": ["花生酱", "洋葱", "生菜"], "max_minutes": 20, "servings": 2 },
+      "rule": "两人份、清淡、优先临期；用量应与两人份匹配；不出现禁用食材"
+    }
+  ]
+}

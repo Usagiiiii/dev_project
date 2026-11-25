@@ -1,0 +1,89 @@
+{
+  "task_id": "T1795480297557-1bvt",
+  "task": "用豆腐和鸡蛋做一道菜，清淡一点",
+  "variant": "v1",
+  "status": "completed",
+  "success": true,
+  "success_issues": [],
+  "model": "qwen-plus",
+  "mode": "api",
+  "total_steps": 4,
+  "elapsed_ms": 9690,
+  "usage": {
+    "prompt_tokens": 4077,
+    "completion_tokens": 374,
+    "total_tokens": 4451,
+    "calls": 4
+  },
+  "maxSteps": 8,
+  "consumptionAccepted": true,
+  "steps": [
+    {
+      "step": 1,
+      "kind": "tool",
+      "tool": "query_inventory",
+      "args": "{}",
+      "ok": true,
+      "result": "库存 8 项",
+      "latency_ms": 0
+    },
+    {
+      "step": 2,
+      "kind": "tool",
+      "tool": "search_recipe",
+      "args": "{\"ingredients\":[\"豆腐\",\"鸡蛋\"],\"top_k\":3}",
+      "ok": true,
+      "result": "检索到 3 条",
+      "latency_ms": 2
+    },
+    {
+      "step": 3,
+      "kind": "tool",
+      "tool": "mark_consumed",
+      "args": {
+        "items": "豆腐×1盒、鸡蛋×2枚、生姜×0.5块"
+      },
+      "ok": true,
+      "result": "已消耗 豆腐、鸡蛋、生姜",
+      "latency_ms": 21
+    },
+    {
+      "step": 4,
+      "kind": "final",
+      "latency_ms": 6828
+    }
+  ],
+  "final": {
+    "title": "姜汁蒸豆腐蛋羹",
+    "reason": "选用临期 critical 的豆腐（剩余2天）与 warn 状态鸡蛋（剩余4天）搭配，加入少量生姜去腥提鲜，全程蒸制不加油，符合清淡、低脂、快速（<20分钟）要求；避免使用花生及洋葱、生菜等 needs_confirm/expired 食材。",
+    "cooking_minutes": 15,
+    "used_items": [
+      {
+        "name": "豆腐",
+        "quantity": 1,
+        "unit": "盒"
+      },
+      {
+        "name": "鸡蛋",
+        "quantity": 2,
+        "unit": "枚"
+      },
+      {
+        "name": "生姜",
+        "quantity": 0.5,
+        "unit": "块"
+      }
+    ],
+    "steps": [
+      "1. 豆腐切小丁，用淡盐水浸泡5分钟后沥干；",
+      "2. 生姜磨成细姜汁（约1茶匙），与2枚鸡蛋、适量温水（蛋液:水=1:1.5）搅匀，过滤去泡；",
+      "3. 将豆腐丁铺入蒸碗底部，倒入蛋液；",
+      "4. 蒸锅水烧开后，放入蒸碗，中火蒸12–15分钟至蛋液凝固；",
+      "5. 出锅稍晾，可淋少许生抽或香油（若备有），但非必需，保持原味更清淡。"
+    ],
+    "references": [
+      "KB-11",
+      "KB-08"
+    ]
+  }
+}

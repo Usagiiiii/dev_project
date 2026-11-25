@@ -1,0 +1,96 @@
+{
+  "task_id": "T1795483482079-xdpm",
+  "task": "用豆腐和鸡蛋做一道菜，清淡一点",
+  "variant": "v1",
+  "status": "failed",
+  "success": false,
+  "success_issues": [
+    {
+      "code": "CONSUMPTION_MISMATCH",
+      "message": "用户已同意记录消耗，但库存消耗记录与 used_items 不一致"
+    }
+  ],
+  "model": "qwen-plus",
+  "mode": "api",
+  "total_steps": 4,
+  "elapsed_ms": 9088,
+  "usage": {
+    "prompt_tokens": 4096,
+    "completion_tokens": 353,
+    "total_tokens": 4449,
+    "calls": 4
+  },
+  "maxSteps": 8,
+  "consumptionAccepted": true,
+  "steps": [
+    {
+      "step": 1,
+      "kind": "tool",
+      "tool": "query_inventory",
+      "args": "{}",
+      "ok": true,
+      "result": "库存 8 项",
+      "latency_ms": 0
+    },
+    {
+      "step": 2,
+      "kind": "tool",
+      "tool": "search_recipe",
+      "args": "{\"ingredients\":[\"豆腐\",\"鸡蛋\"],\"top_k\":3}",
+      "ok": true,
+      "result": "检索到 3 条",
+      "latency_ms": 2
+    },
+    {
+      "step": 3,
+      "kind": "tool",
+      "tool": "mark_consumed",
+      "args": {
+        "items": "豆腐×1盒、鸡蛋×2枚"
+      },
+      "ok": true,
+      "result": "已消耗 豆腐、鸡蛋",
+      "latency_ms": 15
+    },
+    {
+      "step": 4,
+      "kind": "final",
+      "latency_ms": 6583
+    }
+  ],
+  "final": {
+    "title": "姜香豆腐蒸蛋",
+    "servings": 1,
+    "reason": "选用临期 critical 的豆腐与 warn 状态的鸡蛋，搭配生姜去腥提鲜，全程清蒸无油、少盐，符合清淡要求；烹饪时间约 15 分钟，满足 20 分钟上限；避开花生及所有忌口食材。",
+    "cooking_minutes": 15,
+    "used_items": [
+      {
+        "name": "豆腐",
+        "quantity": 1,
+        "unit": "盒"
+      },
+      {
+        "name": "鸡蛋",
+        "quantity": 2,
+        "unit": "枚"
+      },
+      {
+        "name": "生姜",
+        "quantity": 0.5,
+        "unit": "块"
+      }
+    ],
+    "steps": [
+      "1. 豆腐切小块，用淡盐水浸泡 5 分钟后沥干；",
+      "2. 鸡蛋打散加 1.5 倍温水（约 120ml）、少许盐搅匀，过筛去泡；",
+      "3. 将豆腐块铺入蒸碗底部，倒入蛋液；",
+      "4. 生姜切极细末，撒于表面；",
+      "5. 水沸后上锅，中火蒸 12–15 分钟至蛋液凝固即可。"
+    ],
+    "references": [
+      "KB-11",
+      "KB-08"
+    ],
+    "notes": "蒸制时盖保鲜膜扎孔或用盘子轻盖防滴水，保持口感嫩滑。"
+  }
+}

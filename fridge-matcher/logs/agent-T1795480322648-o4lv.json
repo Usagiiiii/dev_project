@@ -1,0 +1,95 @@
+{
+  "task_id": "T1795480322648-o4lv",
+  "task": "四个人吃饭，20 分钟内做四菜一汤",
+  "variant": "v1",
+  "status": "completed",
+  "success": true,
+  "success_issues": [],
+  "model": "qwen-plus",
+  "mode": "api",
+  "total_steps": 4,
+  "elapsed_ms": 13149,
+  "usage": {
+    "prompt_tokens": 4438,
+    "completion_tokens": 536,
+    "total_tokens": 4974,
+    "calls": 4
+  },
+  "maxSteps": 8,
+  "consumptionAccepted": true,
+  "steps": [
+    {
+      "step": 1,
+      "kind": "tool",
+      "tool": "query_inventory",
+      "args": "{}",
+      "ok": true,
+      "result": "库存 8 项",
+      "latency_ms": 0
+    },
+    {
+      "step": 2,
+      "kind": "tool",
+      "tool": "search_recipe",
+      "args": "{\"ingredients\":[\"豆腐\",\"鸡蛋\",\"番茄\",\"青菜\"],\"top_k\":5}",
+      "ok": true,
+      "result": "检索到 5 条",
+      "latency_ms": 3
+    },
+    {
+      "step": 3,
+      "kind": "tool",
+      "tool": "mark_consumed",
+      "args": {
+        "items": "豆腐×1盒、鸡蛋×4枚、番茄×2个、青菜×1把"
+      },
+      "ok": true,
+      "result": "已消耗 豆腐、鸡蛋、番茄、青菜",
+      "latency_ms": 38
+    },
+    {
+      "step": 4,
+      "kind": "final",
+      "latency_ms": 9943
+    }
+  ],
+  "final": {
+    "title": "四菜一汤（番茄炒蛋、青菜蛋花汤、姜汁豆腐、清炒番茄片）",
+    "reason": "基于库存中临期食材优先原则：豆腐（critical）、鸡蛋（warn）、番茄（ok）、青菜（ok）均为可用且需尽快消耗；全部菜品均清淡、无花生，符合用户口味与忌口；总烹饪时间控制在20分钟内（各菜可并行操作）",
+    "cooking_minutes": 20,
+    "used_items": [
+      {
+        "name": "豆腐",
+        "quantity": 1,
+        "unit": "盒"
+      },
+      {
+        "name": "鸡蛋",
+        "quantity": 4,
+        "unit": "枚"
+      },
+      {
+        "name": "番茄",
+        "quantity": 2,
+        "unit": "个"
+      },
+      {
+        "name": "青菜",
+        "quantity": 1,
+        "unit": "把"
+      }
+    ],
+    "steps": [
+      "1. 番茄炒蛋：番茄切块，鸡蛋打散加少许盐；热锅少油先炒蛋至凝固盛出；再炒番茄至出汁，倒入蛋翻炒均匀，加盐调味，15分钟内完成",
+      "2. 青菜蛋花汤：锅中烧水，水沸后下青菜段煮1分钟；转小火，将剩余2枚鸡蛋打散缓慢淋入形成蛋花，加盐调味，全程约5分钟",
+      "3. 姜汁豆腐：豆腐切厚片焯水1分钟去豆腥；另起锅放少量油，爆香姜末，下豆腐片小火煎至两面微黄，淋少许生抽和姜汁，轻翻匀即可，约8分钟",
+      "4. 清炒番茄片：剩余2个番茄切薄片（不需去皮），热锅少油，中火快炒2分钟至微软，加少许盐和糖提鲜，约3分钟",
+      "5. 四菜同步准备、错峰操作：先焯豆腐、烧汤水、切配番茄与青菜；再分锅/分时段炒制，确保20分钟内全部上桌"
+    ],
+    "references": [
+      "KB-07",
+      "KB-06",
+      "KB-08"
+    ]
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "task_id": "T1795483289759-8crg",
+  "task": "想喝个汤，主要用青菜和鸡蛋",
+  "variant": "v1",
+  "status": "completed",
+  "success": true,
+  "success_issues": [],
+  "model": "qwen-plus",
+  "mode": "api",
+  "total_steps": 4,
+  "elapsed_ms": 7579,
+  "usage": {
+    "prompt_tokens": 4157,
+    "completion_tokens": 293,
+    "total_tokens": 4450,
+    "calls": 4
+  },
+  "maxSteps": 8,
+  "consumptionAccepted": true,
+  "steps": [
+    {
+      "step": 1,
+      "kind": "tool",
+      "tool": "query_inventory",
+      "args": "{}",
+      "ok": true,
+      "result": "库存 8 项",
+      "latency_ms": 0
+    },
+    {
+      "step": 2,
+      "kind": "tool",
+      "tool": "search_recipe",
+      "args": "{\"ingredients\":[\"青菜\",\"鸡蛋\"],\"top_k\":3}",
+      "ok": true,
+      "result": "检索到 3 条",
+      "latency_ms": 2
+    },
+    {
+      "step": 3,
+      "kind": "tool",
+      "tool": "mark_consumed",
+      "args": {
+        "items": "青菜×1把、鸡蛋×2枚"
+      },
+      "ok": true,
+      "result": "已消耗 青菜、鸡蛋",
+      "latency_ms": 21
+    },
+    {
+      "step": 4,
+      "kind": "final",
+      "latency_ms": 5209
+    }
+  ],
+  "final": {
+    "title": "青菜蛋花汤",
+    "servings": 1,
+    "reason": "使用库存中 life_level 为 ok 的青菜（剩余27天）与 warn 状态的鸡蛋（剩余4天），符合清淡、快速（≤20分钟）、无花生的要求；优先消耗临期蛋类，避免浪费。",
+    "cooking_minutes": 15,
+    "used_items": [
+      {
+        "name": "青菜",
+        "quantity": 1,
+        "unit": "把"
+      },
+      {
+        "name": "鸡蛋",
+        "quantity": 2,
+        "unit": "枚"
+      }
+    ],
+    "steps": [
+      "1. 青菜洗净，切段备用；",
+      "2. 锅中加入约400ml清水，大火烧开；",
+      "3. 放入青菜段，煮约1分钟至变软；",
+      "4. 鸡蛋打散成蛋液，缓缓淋入锅中，用筷子轻搅形成蛋花；",
+      "5. 加少许盐调味，关火即可。"
+    ],
+    "references": [
+      "KB-06"
+    ],
+    "notes": "若喜欢更鲜味，可加几片生姜同煮，但非必需。"
+  }
+}

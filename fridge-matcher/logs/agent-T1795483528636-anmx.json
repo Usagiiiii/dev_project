@@ -1,0 +1,36 @@
+{
+  "task_id": "T1795483528636-anmx",
+  "task": "帮我点个外卖",
+  "variant": "v1",
+  "status": "failed",
+  "success": false,
+  "success_issues": [
+    {
+      "code": "MODEL_DECLINED",
+      "message": "模型声明无法完成：unsupported_task 本智能体仅支持基于冰箱库存的自主料理方案生成，不提供外卖点单服务。如需自制清淡快手餐，请告知具体需求（例如‘用现有食材做一道1人份、20分钟内完成的清淡菜’），我将立即为您匹配。"
+    }
+  ],
+  "model": "qwen-plus",
+  "mode": "api",
+  "total_steps": 1,
+  "elapsed_ms": 2191,
+  "usage": {
+    "prompt_tokens": 708,
+    "completion_tokens": 70,
+    "total_tokens": 778,
+    "calls": 1
+  },
+  "maxSteps": 8,
+  "consumptionAccepted": null,
+  "steps": [
+    {
+      "step": 1,
+      "kind": "final",
+      "latency_ms": 2181
+    }
+  ],
+  "final": {
+    "error": "unsupported_task",
+    "message": "本智能体仅支持基于冰箱库存的自主料理方案生成，不提供外卖点单服务。如需自制清淡快手餐，请告知具体需求（例如‘用现有食材做一道1人份、20分钟内完成的清淡菜’），我将立即为您匹配。"
+  }
+}

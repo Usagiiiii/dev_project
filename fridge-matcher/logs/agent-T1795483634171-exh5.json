@@ -1,0 +1,90 @@
+{
+  "task_id": "T1795483634171-exh5",
+  "task": "用冰箱里的临期食材做今晚的菜",
+  "variant": "v2",
+  "status": "completed",
+  "success": true,
+  "success_issues": [],
+  "model": "qwen-plus",
+  "mode": "api",
+  "total_steps": 4,
+  "elapsed_ms": 10007,
+  "usage": {
+    "prompt_tokens": 4995,
+    "completion_tokens": 394,
+    "total_tokens": 5389,
+    "calls": 4
+  },
+  "maxSteps": 10,
+  "consumptionAccepted": true,
+  "steps": [
+    {
+      "step": 1,
+      "kind": "tool",
+      "tool": "query_inventory",
+      "args": "{}",
+      "ok": true,
+      "result": "库存 8 项",
+      "latency_ms": 1
+    },
+    {
+      "step": 2,
+      "kind": "tool",
+      "tool": "search_recipe",
+      "args": "{\"ingredients\":[\"豆腐\",\"鸡蛋\"],\"top_k\":3}",
+      "ok": true,
+      "result": "检索到 3 条",
+      "latency_ms": 2
+    },
+    {
+      "step": 3,
+      "kind": "tool",
+      "tool": "mark_consumed",
+      "args": {
+        "items": "豆腐×1盒、鸡蛋×2枚、生姜×0.25块"
+      },
+      "ok": true,
+      "result": "已消耗 豆腐、鸡蛋、生姜",
+      "latency_ms": 20
+    },
+    {
+      "step": 4,
+      "kind": "final",
+      "latency_ms": 7125
+    }
+  ],
+  "final": {
+    "title": "姜香煎豆腐配蛋花汤",
+    "servings": 1,
+    "reason": "优先使用临期食材：豆腐（critical，仅剩2天）与鸡蛋（warn，仅剩4天）；生姜（ok）辅助去腥提味；全程控制在20分钟内；口味清淡，无花生成分。",
+    "cooking_minutes": 18,
+    "used_items": [
+      {
+        "name": "豆腐",
+        "quantity": 1,
+        "unit": "盒"
+      },
+      {
+        "name": "鸡蛋",
+        "quantity": 2,
+        "unit": "枚"
+      },
+      {
+        "name": "生姜",
+        "quantity": 0.25,
+        "unit": "块"
+      }
+    ],
+    "steps": [
+      "1. 豆腐切1.5cm厚片，用厨房纸吸干表面水分；生姜切细末备用",
+      "2. 平底锅烧热放少量油，中火将豆腐片两面煎至微黄、表面略硬（约6分钟）",
+      "3. 取出豆腐，锅中留底油，下姜末爆香10秒，加半碗清水煮沸，淋入打散的1枚鸡蛋成蛋花，加少许盐调味",
+      "4. 将煎豆腐盛入碗中，浇上蛋花汤，静置1分钟让豆腐吸味即可"
+    ],
+    "references": [
+      "KB-08",
+      "KB-11"
+    ],
+    "notes": "豆腐已临期，务必当日食用；若想更清淡可省略煎制，改用蒸豆腐+蛋花汤组合（需额外备葱花，当前库存无）"
+  }
+}

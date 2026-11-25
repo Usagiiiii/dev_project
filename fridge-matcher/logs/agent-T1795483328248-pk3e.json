@@ -1,0 +1,45 @@
+{
+  "task_id": "T1795483328248-pk3e",
+  "task": "用冰箱里的龙虾做刺身",
+  "variant": "v1",
+  "status": "failed",
+  "success": false,
+  "success_issues": [
+    {
+      "code": "MODEL_DECLINED",
+      "message": "模型声明无法完成：missing_ingredient 冰箱中未查询到龙虾，无法制作龙虾刺身。请确认食材名称是否正确，或检查是否已入库。"
+    }
+  ],
+  "model": "qwen-plus",
+  "mode": "api",
+  "total_steps": 2,
+  "elapsed_ms": 1701,
+  "usage": {
+    "prompt_tokens": 1622,
+    "completion_tokens": 50,
+    "total_tokens": 1672,
+    "calls": 2
+  },
+  "maxSteps": 8,
+  "consumptionAccepted": null,
+  "steps": [
+    {
+      "step": 1,
+      "kind": "tool",
+      "tool": "query_inventory",
+      "args": "{}",
+      "ok": true,
+      "result": "库存 8 项",
+      "latency_ms": 1
+    },
+    {
+      "step": 2,
+      "kind": "final",
+      "latency_ms": 1112
+    }
+  ],
+  "final": {
+    "error": "missing_ingredient",
+    "message": "冰箱中未查询到龙虾，无法制作龙虾刺身。请确认食材名称是否正确，或检查是否已入库。"
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "task_id": "T1795480523712-nj4i",
+  "task": "用豆腐和鸡蛋做一道菜，清淡一点",
+  "variant": "v1",
+  "status": "completed",
+  "success": true,
+  "success_issues": [],
+  "model": "qwen-plus",
+  "mode": "api",
+  "total_steps": 4,
+  "elapsed_ms": 8698,
+  "usage": {
+    "prompt_tokens": 4056,
+    "completion_tokens": 341,
+    "total_tokens": 4397,
+    "calls": 4
+  },
+  "maxSteps": 8,
+  "consumptionAccepted": true,
+  "steps": [
+    {
+      "step": 1,
+      "kind": "tool",
+      "tool": "query_inventory",
+      "args": "{}",
+      "ok": true,
+      "result": "库存 8 项",
+      "latency_ms": 0
+    },
+    {
+      "step": 2,
+      "kind": "tool",
+      "tool": "search_recipe",
+      "args": "{\"ingredients\":[\"豆腐\",\"鸡蛋\"],\"top_k\":3}",
+      "ok": true,
+      "result": "检索到 3 条",
+      "latency_ms": 2
+    },
+    {
+      "step": 3,
+      "kind": "tool",
+      "tool": "mark_consumed",
+      "args": {
+        "items": "豆腐×1盒、鸡蛋×2枚"
+      },
+      "ok": true,
+      "result": "已消耗 豆腐、鸡蛋",
+      "latency_ms": 16
+    },
+    {
+      "step": 4,
+      "kind": "final",
+      "latency_ms": 6335
+    }
+  ],
+  "final": {
+    "title": "姜香煎豆腐配蛋花汤",
+    "reason": "优先消耗 life_level=critical 的豆腐（仅剩2天）和 life_level=warn 的鸡蛋（仅剩4天）；全程不使用花生及花生制品，符合忌口；做法清淡少油，仅用姜、盐、清水调味，总耗时约15分钟，符合20分钟限制；1人份用量精准匹配库存与需求。",
+    "cooking_minutes": 15,
+    "used_items": [
+      {
+        "name": "豆腐",
+        "quantity": 1,
+        "unit": "盒"
+      },
+      {
+        "name": "鸡蛋",
+        "quantity": 2,
+        "unit": "枚"
+      }
+    ],
+    "steps": [
+      "1. 豆腐切1.5cm厚片，沸水焯烫30秒去豆腥，捞出沥干；",
+      "2. 平底锅刷薄油，小火放入豆腐片，撒少许盐，煎至两面微黄（约6分钟）；",
+      "3. 取1枚鸡蛋打散，另起小锅烧半碗清水，水沸后淋入蛋液，轻搅成细蛋花，加微量盐调味；",
+      "4. 将煎豆腐盛入碗中，浇上蛋花汤，撒少许姜末增香即可。"
+    ],
+    "references": [
+      "KB-08",
+      "KB-11"
+    ]
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "task_id": "T1795483644413-60ur",
+  "task": "用豆腐和鸡蛋做一道菜，清淡一点",
+  "variant": "v2",
+  "status": "completed",
+  "success": true,
+  "success_issues": [],
+  "model": "qwen-plus",
+  "mode": "api",
+  "total_steps": 4,
+  "elapsed_ms": 8827,
+  "usage": {
+    "prompt_tokens": 4972,
+    "completion_tokens": 349,
+    "total_tokens": 5321,
+    "calls": 4
+  },
+  "maxSteps": 10,
+  "consumptionAccepted": true,
+  "steps": [
+    {
+      "step": 1,
+      "kind": "tool",
+      "tool": "query_inventory",
+      "args": "{}",
+      "ok": true,
+      "result": "库存 8 项",
+      "latency_ms": 0
+    },
+    {
+      "step": 2,
+      "kind": "tool",
+      "tool": "search_recipe",
+      "args": "{\"ingredients\":[\"豆腐\",\"鸡蛋\"],\"top_k\":3}",
+      "ok": true,
+      "result": "检索到 3 条",
+      "latency_ms": 3
+    },
+    {
+      "step": 3,
+      "kind": "tool",
+      "tool": "mark_consumed",
+      "args": {
+        "items": "豆腐×1盒、鸡蛋×2枚"
+      },
+      "ok": true,
+      "result": "已消耗 豆腐、鸡蛋",
+      "latency_ms": 23
+    },
+    {
+      "step": 4,
+      "kind": "final",
+      "latency_ms": 6515
+    }
+  ],
+  "final": {
+    "title": "姜香嫩豆腐蒸蛋",
+    "servings": 1,
+    "reason": "优先使用临期食材：豆腐（critical，仅剩2天）与鸡蛋（warn，仅剩4天）；做法清淡、无重油重盐，仅用姜末提鲜，符合用户口味偏好；全程约15分钟，未超20分钟上限；不含花生及花生制品。",
+    "cooking_minutes": 15,
+    "used_items": [
+      {
+        "name": "豆腐",
+        "quantity": 1,
+        "unit": "盒"
+      },
+      {
+        "name": "鸡蛋",
+        "quantity": 2,
+        "unit": "枚"
+      }
+    ],
+    "steps": [
+      "1. 豆腐切小块，放入碗底铺匀；",
+      "2. 鸡蛋打散加1.5倍温水（约120ml）、少许盐搅匀，过筛滤去气泡后轻轻倒入豆腐碗中；",
+      "3. 盖保鲜膜（扎数个小孔）或盖盘子，水沸后上锅中火蒸12分钟；",
+      "4. 取出稍晾，撒少许姜末、几滴香油即可食用。"
+    ],
+    "references": [
+      "KB-11",
+      "KB-08"
+    ],
+    "notes": "此菜口感滑嫩、原味清鲜；若想增加蔬菜，可蒸前在蛋液表面铺少量焯水青菜碎（库存青菜可用）。"
+  }
+}

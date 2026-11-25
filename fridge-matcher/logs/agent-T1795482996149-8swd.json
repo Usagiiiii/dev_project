@@ -1,0 +1,94 @@
+{
+  "task_id": "T1795482996149-8swd",
+  "task": "用冰箱里的临期食材做今晚的菜",
+  "variant": "v2",
+  "status": "completed",
+  "success": true,
+  "success_issues": [],
+  "model": "qwen-plus",
+  "mode": "api",
+  "total_steps": 5,
+  "elapsed_ms": 9287,
+  "usage": {
+    "prompt_tokens": 6775,
+    "completion_tokens": 329,
+    "total_tokens": 7104,
+    "calls": 5
+  },
+  "maxSteps": 8,
+  "consumptionAccepted": true,
+  "steps": [
+    {
+      "step": 1,
+      "kind": "tool",
+      "tool": "query_inventory",
+      "args": "{}",
+      "ok": true,
+      "result": "库存 8 项",
+      "latency_ms": 0
+    },
+    {
+      "step": 2,
+      "kind": "tool",
+      "tool": "search_recipe",
+      "args": "{\"ingredients\":[\"豆腐\",\"鸡蛋\"],\"top_k\":3}",
+      "ok": true,
+      "result": "检索到 3 条",
+      "latency_ms": 4
+    },
+    {
+      "step": 3,
+      "kind": "tool",
+      "tool": "search_recipe",
+      "args": "{\"ingredients\":[\"豆腐\",\"生姜\"],\"top_k\":3}",
+      "ok": true,
+      "result": "检索到 3 条",
+      "latency_ms": 1
+    },
+    {
+      "step": 4,
+      "kind": "tool",
+      "tool": "mark_consumed",
+      "args": {
+        "items": "豆腐×1盒、生姜×0.5块"
+      },
+      "ok": true,
+      "result": "已消耗 豆腐、生姜",
+      "latency_ms": 21
+    },
+    {
+      "step": 5,
+      "kind": "final",
+      "latency_ms": 5743
+    }
+  ],
+  "final": {
+    "title": "姜香煎豆腐",
+    "servings": 1,
+    "reason": "优先使用 life_level=critical 的豆腐（剩余2天）与 life_level=ok 的生姜（剩余23天），符合清淡口味、20分钟内可完成，且避开花生过敏源",
+    "cooking_minutes": 15,
+    "used_items": [
+      {
+        "name": "豆腐",
+        "quantity": 1,
+        "unit": "盒"
+      },
+      {
+        "name": "生姜",
+        "quantity": 0.5,
+        "unit": "块"
+      }
+    ],
+    "steps": [
+      "1. 豆腐切约1.5cm厚片，用厨房纸吸干表面水分；",
+      "2. 生姜去皮切薄片备用；",
+      "3. 平底锅烧热，加少量油，放入姜片小火煸出香味；",
+      "4. 将豆腐片平铺入锅，中火煎至两面微黄、边缘略焦；",
+      "5. 撒少许盐调味，关火装盘即可。"
+    ],
+    "references": [
+      "KB-08"
+    ],
+    "notes": "此菜清淡少油，无额外调味料；若想增加风味，可淋几滴香油或撒少许葱花（需自行补购）。"
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "task_id": "T1795483751040-r5ry",
+  "task": "四个人吃饭，20 分钟内做四菜一汤",
+  "variant": "v2",
+  "status": "completed",
+  "success": true,
+  "success_issues": [],
+  "model": "qwen-plus",
+  "mode": "api",
+  "total_steps": 6,
+  "elapsed_ms": 16812,
+  "usage": {
+    "prompt_tokens": 10936,
+    "completion_tokens": 655,
+    "total_tokens": 11591,
+    "calls": 6
+  },
+  "maxSteps": 10,
+  "consumptionAccepted": true,
+  "steps": [
+    {
+      "step": 1,
+      "kind": "tool",
+      "tool": "query_inventory",
+      "args": "{}",
+      "ok": true,
+      "result": "库存 8 项",
+      "latency_ms": 0
+    },
+    {
+      "step": 2,
+      "kind": "tool",
+      "tool": "search_recipe",
+      "args": "{\"ingredients\":[\"豆腐\",\"鸡蛋\",\"番茄\",\"青菜\"],\"top_k\":5}",
+      "ok": true,
+      "result": "检索到 5 条",
+      "latency_ms": 3
+    },
+    {
+      "step": 3,
+      "kind": "tool",
+      "tool": "search_recipe",
+      "args": "{\"ingredients\":[\"豆腐\",\"鸡蛋\",\"番茄\",\"青菜\",\"生姜\"],\"top_k\":5}",
+      "ok": true,
+      "result": "检索到 5 条",
+      "latency_ms": 2
+    },
+    {
+      "step": 4,
+      "kind": "tool",
+      "tool": "search_recipe",
+      "args": "{\"ingredients\":[\"豆腐\",\"鸡蛋\",\"番茄\",\"青菜\",\"生姜\"],\"top_k\":5}",
+      "ok": true,
+      "cached": true,
+      "result": "检索到 5 条",
+      "latency_ms": 0
+    },
+    {
+      "step": 5,
+      "kind": "tool",
+      "tool": "mark_consumed",
+      "args": {
+        "items": "豆腐×1盒、鸡蛋×4枚、番茄×2个、青菜×1把、生姜×0.5块"
+      },
+      "ok": true,
+      "result": "已消耗 豆腐、鸡蛋、番茄、青菜、生姜",
+      "latency_ms": 379
+    },
+    {
+      "step": 6,
+      "kind": "final",
+      "latency_ms": 11271
+    }
+  ],
+  "final": {
+    "title": "四菜一汤（番茄炒蛋、家常豆腐、青菜蛋花汤、清炒番茄片、姜丝拌豆腐）",
+    "servings": 4,
+    "reason": "全部使用库存中 life_level 为 critical（豆腐）、warn（鸡蛋）及 ok（番茄、青菜、生姜）的食材，无 expired/needs_confirm/花生类食材；四道主菜+一道汤均控制在20分钟内完成，口味清淡，符合用户要求。",
+    "cooking_minutes": 20,
+    "used_items": [
+      {
+        "name": "豆腐",
+        "quantity": 1,
+        "unit": "盒"
+      },
+      {
+        "name": "鸡蛋",
+        "quantity": 4,
+        "unit": "枚"
+      },
+      {
+        "name": "番茄",
+        "quantity": 2,
+        "unit": "个"
+      },
+      {
+        "name": "青菜",
+        "quantity": 1,
+        "unit": "把"
+      },
+      {
+        "name": "生姜",
+        "quantity": 0.5,
+        "unit": "块"
+      }
+    ],
+    "steps": [
+      "1. 番茄炒蛋：番茄切滚刀块，鸡蛋打散加少许盐；热锅少油先炒蛋至凝固盛出；再炒番茄至出沙，倒入蛋翻炒均匀，加盐调味，15分钟内完成。",
+      "2. 家常豆腐：豆腐切厚片焯水1分钟去豆腥；生姜切片，热锅少油爆香姜片，轻煎豆腐至两面微黄，加生抽、少许糖、清水焖2分钟收汁。",
+      "3. 青菜蛋花汤：锅中烧水600ml，水沸后下青菜段煮1分钟，转小火淋入剩余2枚蛋液搅成蛋花，加盐调味即成。",
+      "4. 清炒番茄片：剩余2个番茄切薄片，少油快炒2分钟，加少许盐和姜末提味，保持清爽口感。",
+      "5. 姜丝拌豆腐：将焯水后的豆腐切小块，撒上剩余姜丝，淋几滴香油和少量盐拌匀，冷食或微温上桌。"
+    ],
+    "references": [
+      "KB-07",
+      "KB-08",
+      "KB-06"
+    ],
+    "notes": "所有菜品无需额外调料（仅用盐、香油、生抽），避免重口；生菜与洋葱因状态 needs_confirm/expired 未使用；花生酱未启用，符合忌口要求。"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "task_id": "T1795480595722-se3e",
+  "task": "帮我点个外卖",
+  "variant": "v1",
+  "status": "failed",
+  "success": false,
+  "success_issues": [
+    {
+      "code": "MODEL_DECLINED",
+      "message": "模型声明无法完成：invalid_task 本系统仅提供基于冰箱库存的自主料理方案，不支持外卖点单服务。如需自制清淡快手菜，请告知具体需求（例如‘用现有食材做一道1人份清淡菜’）。"
+    }
+  ],
+  "model": "qwen-plus",
+  "mode": "api",
+  "total_steps": 1,
+  "elapsed_ms": 1833,
+  "usage": {
+    "prompt_tokens": 698,
+    "completion_tokens": 55,
+    "total_tokens": 753,
+    "calls": 1
+  },
+  "maxSteps": 8,
+  "consumptionAccepted": null,
+  "steps": [
+    {
+      "step": 1,
+      "kind": "final",
+      "latency_ms": 1823
+    }
+  ],
+  "final": {
+    "error": "invalid_task",
+    "message": "本系统仅提供基于冰箱库存的自主料理方案，不支持外卖点单服务。如需自制清淡快手菜，请告知具体需求（例如‘用现有食材做一道1人份清淡菜’）。"
+  }
+}

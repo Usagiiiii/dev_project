@@ -1,0 +1,36 @@
+{
+  "task_id": "T1795480339576-hd39",
+  "task": "帮我点个外卖",
+  "variant": "v1",
+  "status": "failed",
+  "success": false,
+  "success_issues": [
+    {
+      "code": "MODEL_DECLINED",
+      "message": "模型声明无法完成：invalid_task 本系统不提供外卖点单服务，仅支持基于冰箱现有食材的家常料理方案生成。请提供‘想用冰箱里的食材做一顿饭’等符合能力范围的目标。"
+    }
+  ],
+  "model": "qwen-plus",
+  "mode": "api",
+  "total_steps": 1,
+  "elapsed_ms": 1585,
+  "usage": {
+    "prompt_tokens": 698,
+    "completion_tokens": 51,
+    "total_tokens": 749,
+    "calls": 1
+  },
+  "maxSteps": 8,
+  "consumptionAccepted": null,
+  "steps": [
+    {
+      "step": 1,
+      "kind": "final",
+      "latency_ms": 1566
+    }
+  ],
+  "final": {
+    "error": "invalid_task",
+    "message": "本系统不提供外卖点单服务，仅支持基于冰箱现有食材的家常料理方案生成。请提供‘想用冰箱里的食材做一顿饭’等符合能力范围的目标。"
+  }
+}

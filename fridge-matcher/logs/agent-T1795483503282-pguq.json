@@ -1,0 +1,45 @@
+{
+  "task_id": "T1795483503282-pguq",
+  "task": "用冰箱里的食材做晚饭",
+  "variant": "v1",
+  "status": "failed",
+  "success": false,
+  "success_issues": [
+    {
+      "code": "MODEL_DECLINED",
+      "message": "模型声明无法完成：no_inventory 冰箱当前为空，没有可用食材，请先补充食材后再尝试生成料理方案。"
+    }
+  ],
+  "model": "qwen-plus",
+  "mode": "api",
+  "total_steps": 2,
+  "elapsed_ms": 1507,
+  "usage": {
+    "prompt_tokens": 1454,
+    "completion_tokens": 38,
+    "total_tokens": 1492,
+    "calls": 2
+  },
+  "maxSteps": 8,
+  "consumptionAccepted": null,
+  "steps": [
+    {
+      "step": 1,
+      "kind": "tool",
+      "tool": "query_inventory",
+      "args": "{}",
+      "ok": true,
+      "result": "库存 0 项",
+      "latency_ms": 1
+    },
+    {
+      "step": 2,
+      "kind": "final",
+      "latency_ms": 989
+    }
+  ],
+  "final": {
+    "error": "no_inventory",
+    "message": "冰箱当前为空，没有可用食材，请先补充食材后再尝试生成料理方案。"
+  }
+}
