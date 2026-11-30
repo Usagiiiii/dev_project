@@ -59,7 +59,27 @@
 
     <section class="panel" id="panel-plans">
       <h2>料理方案</h2>
-      <p class="hint">上：AI 问答（RAG，实验5 接入 qwen-plus）；下：规则模板方案（实验4，兜底）。</p>
+      <p class="hint">上：AI 出方案（Agent 自主调用库存/菜谱工具，后台任务可取消、可重试）；中：AI 问答（RAG）；下：规则模板方案（兜底）。</p>
+
+      <div class="ai-task">
+        <h3>AI 出方案（Agent + 三工具）</h3>
+        <form id="form-ai" class="form">
+          <label class="rag-input">任务
+            <input name="question" required maxlength="200" value="用冰箱里的临期食材做今晚的菜，清淡一点" />
+          </label>
+          <button type="submit" class="primary">让 AI 出方案</button>
+          <button type="button" id="btn-ai-rule" class="ghost">直接用规则方案</button>
+        </form>
+        <div id="ai-status" class="ai-status" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="ai-status-text">处理中</span>
+          <button type="button" id="btn-ai-cancel" class="small">取消任务</button>
+        </div>
+        <p id="ai-msg" class="msg" aria-live="polite"></p>
+        <div id="ai-card"></div>
+        <h4>最近任务（刷新后自动恢复）</h4>
+        <ul id="ai-history" class="ai-history"></ul>
+      </div>
 
       <div class="rag-qa">
         <h3>AI 问答（RAG）</h3>

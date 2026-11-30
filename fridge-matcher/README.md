@@ -95,6 +95,29 @@ node scripts/eval-compare.js
 
 评测使用独立库 `data/eval-fridge.db`（每个用例前重建库存与偏好），不影响主库 `data/fridge.db`。真实模型有随机性，单批 12 例的通过数会在 9~12 之间波动，结论以 3 批合并的 36 次运行为准。V2 相对 V1 的 5 项改动：工具结果缓存、S7 时间预算、单食材放宽（提示词第 11 条）、S8 份量与临期一致、步数预算 8→10（`VARIANTS` 中可逐项开关）。
 
+## 实验8：AI 能力与软件系统集成（任务化 + 页面闭环）
+
+- 任务表与服务：`src/db.js`（`ai_tasks`）、`src/services/aiTaskService.js`（状态机 / 幂等 / 取消 / 迟到结果 / 重试 / 采纳 / 人工修改 / 僵尸任务回收 / 清理）
+- 接口：`src/routes/aiTasks.js`
+  - `POST /api/ai/tasks`（202，`{question, request_id?, mock?, variant?}`）
+  - `GET /api/ai/tasks?limit=n`、`GET /api/ai/tasks/:id`
+  - `POST /api/ai/tasks/:id/cancel|retry|accept|dismiss`、`PATCH /api/ai/tasks/:id`
+- Harness / Prompt：`runAgentTask` 新增 `shouldStop`（步骤边界取消）与 `deferConsumption`（生成阶段不写库存）；Agent 在集成模式下禁止调用 `mark_consumed`
+- 页面：`public/index.html` 的「料理方案」面板新增 AI 任务区（处理中状态、取消、编辑、采纳、重试、转规则、放弃、历史恢复）
+- 测试：`tests/e2e.test.js`（14 例，全部走 HTTP；`npm run test:e2e`）
+- 演示：`scripts/ai-task-demo.js`
+
+```powershell
+npm start                                                        # 页面：料理方案 → AI 出方案
+node scripts/ai-task-demo.js "用冰箱里的临期食材做今晚的菜" --accept
+node scripts/ai-task-demo.js "任务" --mock=ok                    # 不依赖网络
+node scripts/ai-task-demo.js "任务" --mock=checkfail --variant=v1 # 与 V2 对照
+node scripts/ai-task-demo.js "任务" --mock=late --cancel-after=700
+npm run test:e2e
+```
+
+集成后的信任边界：AI 只生成方案（只读工具），库存扣减必须由用户在页面点「采纳」触发，后端 `acceptTask` 重新核对库存与过敏后，复用实验4 的 `confirmPlan` 事务扣减。错误码与用户提示的对应表见 `aiTaskService.js` 的 `ERROR_MAP`。
+
 ## 目录职责
 
 | 路径 | 职责 |

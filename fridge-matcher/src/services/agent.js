@@ -36,6 +36,8 @@ export function buildAgentSystemPrompt(extra = {}) {
   const toolsDesc = buildToolsDescription();
   const allergens = (prefs.allergens || []).join('、') || '无';
   const v2 = extra.v2 !== false;
+  // 实验8 集成模式：只生成方案、不写库存（信任边界从 Agent 移到软件界面）
+  const deferConsumption = extra.deferConsumption === true;
   const v2Rules = v2
     ? `
 9. 方案中的 cooking_minutes 不得超过用户「最长烹饪时间」；若库存或菜谱无法在该时间内完成，按协议 3 说明无法满足，不要给出超时方案。
@@ -58,8 +60,8 @@ ${toolsDesc}
 1. 只能使用工具返回的库存中真实存在的食材，名称与单位必须与 query_inventory 返回一致，禁止虚构。
 2. 优先消耗 life_level 为 critical / warn 的临期食材；expired 与 needs_confirm 状态的食材不得使用。
 3. 禁止使用过敏/忌口食材（用户过敏：${allergens || '无'}）。
-4. 生成 final 之前，必须先调用 mark_consumed 记录方案将消耗的食材（该操作会请求用户确认）；若用户拒绝记录，仍在 final 中给出方案，并在 message 字段说明“用户拒绝记录消耗”。
-5. used_items 中的每一项都应真实对应一次消耗记录；用量参考用户人数。
+4. ${deferConsumption ? '本次为「只生成方案」模式：禁止调用 mark_consumed，也不要请求用户确认扣减；方案的确认与库存扣减由软件界面在用户点击「采纳」后执行' : '生成 final 之前，必须先调用 mark_consumed 记录方案将消耗的食材（该操作会请求用户确认）；若用户拒绝记录，仍在 final 中给出方案，并在 message 字段说明“用户拒绝记录消耗”'}。
+5. ${deferConsumption ? 'used_items 中的每一项都必须真实对应库存条目，名称与单位与 query_inventory 返回完全一致；用量参考用户人数，不得超过库存数量' : 'used_items 中的每一项都应真实对应一次消耗记录；用量参考用户人数'}。
 6. steps 给出 3 至 5 条具体、可执行的步骤。
 7. references 只能引用 search_recipe 返回的菜谱编号；没有引用时省略该字段。
 8. 信息不足（库存为空、检索无结果、无法满足目标）时，不要编造，按协议 3 输出。${v2Rules}`;
@@ -75,7 +77,14 @@ export function buildTaskMessages(task, extra = {}) {
     `过敏/忌口：${(prefs.allergens || []).join('、') || '无'}`,
   ].join('；');
   return [
-    { role: 'system', content: buildAgentSystemPrompt({ preferences: prefs, v2: extra.v2 }) },
+    {
+      role: 'system',
+      content: buildAgentSystemPrompt({
+        preferences: prefs,
+        v2: extra.v2,
+        deferConsumption: extra.deferConsumption,
+      }),
+    },
     { role: 'user', content: `【任务目标】${task}\n\n【用户偏好】${prefLines}` },
   ];
 }

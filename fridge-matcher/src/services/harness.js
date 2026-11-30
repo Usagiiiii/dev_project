@@ -193,6 +193,8 @@ export async function runAgentTask(task, options = {}) {
     maxSteps: maxStepsInput = null,
     maxTotalMs = AGENT_LIMITS.maxTotalMs,
     variant: variantInput = null,
+    shouldStop = null,
+    deferConsumption = false,
   } = options;
   const variant = getVariant(variantInput);
   // 步数预算按版本取值（V2 多菜任务需要更多工具轮次），显式传入的 maxSteps 优先
@@ -218,7 +220,11 @@ export async function runAgentTask(task, options = {}) {
 
   // 上下文（system + user 目标/偏好；工具结果逐步追加）
   const prefs = getPreferences();
-  const messages = buildTaskMessages(task, { preferences: prefs, v2: variant.key === 'v2' });
+  const messages = buildTaskMessages(task, {
+    preferences: prefs,
+    v2: variant.key === 'v2',
+    deferConsumption,
+  });
   const inventorySnapshot = listIngredients().map((i) => ({ ...i }));
   const kbIds = loadKnowledgeBase().chunks.map((c) => c.id);
 
@@ -231,7 +237,17 @@ export async function runAgentTask(task, options = {}) {
 
   try {
     while (true) {
-      // 0) 总时限检查
+      // 0) 取消检查（实验8 集成：用户在页面上取消，只在步骤边界生效；
+      //    正在进行的单次模型调用无法中止，其结果由上层判定为「迟到结果」）
+      if (typeof shouldStop === 'function' && shouldStop()) {
+        run.status = 'cancelled';
+        run.success = false;
+        run.reason = '用户取消任务';
+        log('info', 'agent_run_cancelled', { task_id: taskId, step });
+        break;
+      }
+
+      // 0b) 总时限检查
       if (Date.now() - startedAt > maxTotalMs) {
         run.status = 'total_timeout';
         run.success = false;

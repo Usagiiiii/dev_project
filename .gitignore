@@ -8,3 +8,6 @@ fridge-matcher/data/*.db
 fridge-matcher/data/*.db-*
 fridge-matcher/logs/*.log
 *.log
+# 实验8：运行时生成的 Agent 详细日志不再入库（示例与关键证据另行截图/摘录到报告）
+fridge-matcher/logs/*.json
+fridge-matcher/logs/*.txt

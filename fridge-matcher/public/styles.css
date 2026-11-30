@@ -151,3 +151,35 @@ footer { color: var(--muted); font-size: 0.85rem; }
   .layout { grid-template-columns: 1fr; }
   .top { flex-direction: column; align-items: flex-start; }
 }
+
+/* 实验8：AI 任务面板（状态条 / 结果卡 / 历史 / 编辑） */
+.ai-task { border-top: 1px dashed var(--line, #dfe6e2); margin-top: 1rem; padding-top: 1rem; }
+.ai-status {
+  display: flex; align-items: center; gap: 0.6rem;
+  background: #eef4ff; border: 1px solid #bcd0f5; border-radius: 8px;
+  padding: 0.5rem 0.75rem; font-size: 0.88rem; color: #24457f; margin: 0.5rem 0;
+}
+.ai-status[hidden] { display: none; }
+.spinner {
+  width: 14px; height: 14px; border-radius: 50%;
+  border: 2px solid #9ab6e8; border-top-color: transparent;
+  animation: ai-spin 0.9s linear infinite; flex: none;
+}
+@keyframes ai-spin { to { transform: rotate(360deg); } }
+.ai-card { border-left: 4px solid var(--accent, #2f7d59); }
+.ai-card.ai-error { border-left-color: var(--danger, #c0392b); }
+.ai-edit { margin: 0.6rem 0; padding: 0.6rem; background: #f7f9f8; border-radius: 8px; }
+.ai-edit summary { cursor: pointer; font-size: 0.88rem; color: #24457f; }
+.ai-edit label { display: block; margin: 0.45rem 0; font-size: 0.88rem; }
+.ai-edit input, .ai-edit textarea { width: 100%; padding: 0.35rem 0.5rem; border: 1px solid #cfd8d3; border-radius: 6px; font: inherit; }
+.ai-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.6rem; }
+.ai-history { list-style: none; padding: 0; margin: 0.4rem 0 0; }
+.ai-history li { margin-bottom: 0.35rem; }
+.ai-history .link {
+  background: none; border: none; padding: 0.2rem 0; text-align: left;
+  font: inherit; color: #24457f; cursor: pointer; width: 100%;
+}
+.ai-history .link:hover { text-decoration: underline; }
+.badge.succeeded, .badge.running { background: #e5f6eb; color: var(--ok, #2f7d59); }
+.badge.failed { background: #fde8e8; color: var(--danger, #c0392b); }
+.badge.queued, .badge.cancelled, .badge.dismissed { background: #eef1f0; color: var(--muted, #67736d); }

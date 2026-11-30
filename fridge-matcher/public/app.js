@@ -339,8 +339,352 @@ $('#btn-clear').addEventListener('click', async () => {
   }
 });
 
+/* ------------------------------------------------------------------ */
+/* 实验8：AI 任务（提交 → 轮询 → 取消 / 修改 / 采纳 / 重试 / 降级）      */
+/* ------------------------------------------------------------------ */
+const AI_STATUS_LABEL = {
+  queued: '排队中',
+  running: '处理中',
+  succeeded: '已完成',
+  failed: '失败（可重试或降级）',
+  cancelled: '已取消',
+  dismissed: '已放弃',
+};
+
+/** 把 ISO 时间转成本地「YYYY-MM-DD HH:mm」；无法解析时原样返回 */
+function fmtTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/** 模型输出是不可信文本，注入 DOM 前统一转义 */
+function esc(text) {
+  return String(text ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+}
+
+function newRequestId() {
+  return typeof crypto !== 'undefined' && crypto.randomUUID
+    ? crypto.randomUUID()
+    : `req-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+/**
+ * 课堂演示开关：地址栏 ?mock=ok|slow|late|decline|timeout|checkfail 时，
+ * 任务请求带上 mock 参数，由服务端注入离线模型，便于在没有额度/没有网络时演示。
+ * 正常使用不带该参数，一律走真实模型。
+ */
+function demoMock() {
+  const v = new URLSearchParams(location.search).get('mock');
+  return ['ok', 'slow', 'late', 'decline', 'timeout', 'checkfail'].includes(v) ? v : undefined;
+}
+
+const aiState = { task: null, timer: null, waitingSince: 0 };
+
+function stopAiPolling() {
+  if (aiState.timer) {
+    clearTimeout(aiState.timer);
+    aiState.timer = null;
+  }
+}
+
+function showAiStatus(text, cancelable) {
+  const bar = $('#ai-status');
+  bar.hidden = !text;
+  $('#ai-status-text').textContent = text || '';
+  $('#btn-ai-cancel').hidden = !cancelable;
+}
+
+function aiMetaLine(task) {
+  const parts = [`状态：${AI_STATUS_LABEL[task.status] || task.status}`, `版本：${task.variant || 'v2'}`];
+  if (task.result?.elapsed_ms) parts.push(`耗时 ${task.result.elapsed_ms}ms`);
+  if (task.usage?.total_tokens) parts.push(`tokens ${task.usage.total_tokens}`);
+  if (task.model) parts.push(`模型 ${task.model}`);
+  if (task.log_path) parts.push('日志已留存');
+  return parts.join(' · ');
+}
+
+function renderAiCard(task) {
+  const el = $('#ai-card');
+  el.innerHTML = '';
+  if (!task.result && !task.error) return;
+
+  if (task.status === 'succeeded' && task.result) {
+    const r = task.result;
+    const accepted = !!task.accepted_plan_id;
+    el.innerHTML = `<article class="card ai-card">
+      <div class="meta">${esc(aiMetaLine(task))}</div>
+      <h3>${esc(r.title)}</h3>
+      <p class="meta">${esc(r.reason || '')} · 约 ${esc(r.cooking_minutes ?? '?')} 分钟 · ${esc(r.servings ?? '?')} 人份</p>
+      <strong>将消耗库存</strong>
+      <ul>${(r.used_items || []).map((u) => `<li>${esc(u.name)} ${esc(u.quantity)}${esc(u.unit)}</li>`).join('')}</ul>
+      <strong>步骤</strong>
+      <ol>${(r.steps || []).map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
+      ${r.references?.length ? `<p class="meta">引用：${r.references.map((x) => `<span class="chip ref">${esc(x)}</span>`).join('')}</p>` : ''}
+      ${r.notes ? `<p class="meta">备注：${esc(r.notes)}</p>` : ''}
+      ${accepted
+        ? `<p class="msg">已采纳为计划 #${task.accepted_plan_id}，库存已扣减（${esc(fmtTime(task.accepted_at))}）。</p>`
+        : `
+      <details class="ai-edit">
+        <summary>人工修改方案（菜名 / 步骤 / 用时）</summary>
+        <label>菜名 <input id="ai-edit-title" maxlength="40" value="${esc(r.title)}" /></label>
+        <label>用时（分钟） <input id="ai-edit-minutes" type="number" min="1" max="240" value="${esc(r.cooking_minutes ?? '')}" /></label>
+        <label>步骤（每行一步） <textarea id="ai-edit-steps" rows="5">${esc((r.steps || []).join('\n'))}</textarea></label>
+        <button type="button" id="btn-ai-save" class="small">保存修改</button>
+      </details>
+      <div class="ai-actions">
+        <button type="button" id="btn-ai-accept" class="primary">采纳并更新库存</button>
+        <button type="button" id="btn-ai-retry" class="ghost">重新生成</button>
+        <button type="button" id="btn-ai-dismiss" class="ghost">放弃结果</button>
+      </div>`}
+    </article>`;
+
+    $('#btn-ai-save')?.addEventListener('click', async () => {
+      try {
+        const updated = await api(`/api/ai/tasks/${task.id}`, {
+          method: 'PATCH',
+          body: JSON.stringify({
+            title: $('#ai-edit-title').value,
+            cooking_minutes: $('#ai-edit-minutes').value ? Number($('#ai-edit-minutes').value) : undefined,
+            steps: $('#ai-edit-steps').value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean),
+          }),
+        });
+        aiState.task = updated.data;
+        $('#ai-msg').className = 'msg';
+        $('#ai-msg').textContent = '方案已保存（未扣库存）';
+        renderAiCard(updated.data);
+      } catch (e) {
+        $('#ai-msg').className = 'msg error';
+        $('#ai-msg').textContent = e.message;
+      }
+    });
+    $('#btn-ai-accept')?.addEventListener('click', async () => {
+      try {
+        const res = await api(`/api/ai/tasks/${task.id}/accept`, { method: 'POST', body: JSON.stringify({ consume: true }) });
+        $('#ai-msg').className = 'msg';
+        $('#ai-msg').textContent = `已采纳「${res.data.plan.title}」，计划 #${res.data.plan.id}，库存已扣减`;
+        await loadInventory();
+        await refreshAiTask(task.id, { render: true });
+      } catch (e) {
+        $('#ai-msg').className = 'msg error';
+        $('#ai-msg').textContent = e.message;
+      }
+    });
+    $('#btn-ai-retry')?.addEventListener('click', () => retryAiTask(task.id));
+    $('#btn-ai-dismiss')?.addEventListener('click', async () => {
+      try {
+        const res = await api(`/api/ai/tasks/${task.id}/dismiss`, { method: 'POST', body: '{}' });
+        aiState.task = res.data;
+        renderAiCard(res.data);
+        $('#ai-msg').className = 'msg';
+        $('#ai-msg').textContent = '已放弃该结果';
+      } catch (e) {
+        $('#ai-msg').className = 'msg error';
+        $('#ai-msg').textContent = e.message;
+      }
+    });
+    return;
+  }
+
+  if (task.status === 'failed' && task.error) {
+    const e = task.error;
+    const issues = (task.issues || []).map((i) => `<li>[${esc(i.code)}] ${esc(i.message)}</li>`).join('');
+    el.innerHTML = `<article class="card ai-card ai-error">
+      <div class="meta">${esc(aiMetaLine(task))}</div>
+      <h3>本次未产出可用方案（${esc(e.code)}）</h3>
+      <p>${esc(e.message)}</p>
+      ${e.hint ? `<p class="hint">${esc(e.hint)}</p>` : ''}
+      ${issues ? `<strong>复核问题</strong><ul>${issues}</ul>` : ''}
+      <div class="ai-actions">
+        <button type="button" id="btn-ai-retry" class="primary">重试一次</button>
+        <button type="button" id="btn-ai-rule2" class="ghost">改用规则方案（降级）</button>
+      </div>
+      <p class="hint">错误码与处理建议见报告 3.4；降级链路复用实验4 的规则模板，不依赖模型。</p>
+    </article>`;
+    $('#btn-ai-retry')?.addEventListener('click', () => retryAiTask(task.id));
+    $('#btn-ai-rule2')?.addEventListener('click', () => $('#btn-generate').click());
+    return;
+  }
+
+  if (task.status === 'cancelled' || task.status === 'dismissed') {
+    el.innerHTML = `<article class="card ai-card">
+      <div class="meta">${esc(aiMetaLine(task))}</div>
+      <p>${task.status === 'cancelled' ? '任务已取消。' : '已放弃该结果。'}${task.late_result ? '（取消后模型仍返回了结果，已留档为迟到结果，不覆盖当前状态。）' : ''}</p>
+      <button type="button" id="btn-ai-retry" class="small">重新发起</button>
+    </article>`;
+    $('#btn-ai-retry')?.addEventListener('click', () => startAiTask(task.question));
+  }
+}
+
+async function refreshAiTask(id, { render = true } = {}) {
+  const res = await api(`/api/ai/tasks/${id}`);
+  const task = res.data;
+  aiState.task = task;
+  if (render) renderAiCard(task);
+  return task;
+}
+
+async function pollAiTask(id) {
+  stopAiPolling();
+  const tick = async () => {
+    try {
+      const task = await refreshAiTask(id, { render: false });
+      const waited = Math.round((Date.now() - aiState.waitingSince) / 1000);
+      if (task.status === 'queued' || task.status === 'running') {
+        showAiStatus(`${AI_STATUS_LABEL[task.status]}（已等待 ${waited}s，模型通常 3~15s）`, true);
+        $('#ai-card').innerHTML = '<p class="hint">AI 正在读取库存、检索菜谱…此阶段不写库存。</p>';
+      } else {
+        showAiStatus('', false);
+        renderAiCard(task);
+        $('#ai-msg').className = task.status === 'failed' ? 'msg error' : 'msg';
+        $('#ai-msg').textContent =
+          task.status === 'succeeded'
+            ? `方案已生成（${task.result?.elapsed_ms ?? '?'}ms），可修改后采纳`
+            : task.status === 'failed'
+              ? `未产出可用方案：${task.error?.code}`
+              : '任务已结束';
+        await loadAiHistory();
+        return;
+      }
+      aiState.timer = setTimeout(tick, 800);
+    } catch (e) {
+      showAiStatus('', false);
+      $('#ai-msg').className = 'msg error';
+      $('#ai-msg').textContent = `查询任务状态失败：${e.message}`;
+    }
+  };
+  await tick();
+}
+
+async function startAiTask(question) {
+  try {
+    $('#ai-msg').className = 'msg';
+    $('#ai-msg').textContent = '已提交，后台运行中…';
+    aiState.waitingSince = Date.now();
+    showAiStatus('排队中（已等待 0s）', true);
+    const res = await api('/api/ai/tasks', {
+      method: 'POST',
+      body: JSON.stringify({ question, request_id: newRequestId(), mock: demoMock() }),
+    });
+    aiState.task = res.data;
+    await pollAiTask(res.data.id);
+  } catch (e) {
+    showAiStatus('', false);
+    $('#ai-msg').className = 'msg error';
+    $('#ai-msg').textContent = e.message;
+  }
+}
+
+async function retryAiTask(id) {
+  try {
+    $('#ai-msg').className = 'msg';
+    $('#ai-msg').textContent = '已重新发起…';
+    aiState.waitingSince = Date.now();
+    showAiStatus('排队中（已等待 0s）', true);
+    const res = await api(`/api/ai/tasks/${id}/retry`, {
+      method: 'POST',
+      body: JSON.stringify({ request_id: newRequestId(), mock: demoMock() }),
+    });
+    aiState.task = res.data;
+    await pollAiTask(res.data.id);
+  } catch (e) {
+    showAiStatus('', false);
+    $('#ai-msg').className = 'msg error';
+    $('#ai-msg').textContent = e.message;
+  }
+}
+
+async function loadAiHistory() {
+  try {
+    const res = await api('/api/ai/tasks?limit=6');
+    const list = $('#ai-history');
+    list.innerHTML = '';
+    if (!res.data.length) {
+      list.innerHTML = '<li class="hint">暂无任务记录</li>';
+      return;
+    }
+    for (const t of res.data) {
+      const li = document.createElement('li');
+      li.innerHTML = `<button type="button" class="link" data-task="${esc(t.id)}">
+        <span class="badge ${t.status}">${esc(AI_STATUS_LABEL[t.status] || t.status)}</span>
+        ${esc(t.question)}<span class="meta"> · ${esc((t.created_at || '').replace('T', ' ').slice(0, 19))}</span>
+      </button>`;
+      list.appendChild(li);
+    }
+    list.querySelectorAll('[data-task]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        try {
+          const task = await refreshAiTask(btn.dataset.task);
+          if (task.status === 'queued' || task.status === 'running') {
+            aiState.waitingSince = Date.now();
+            await pollAiTask(task.id);
+          } else {
+            renderAiCard(task);
+          }
+        } catch (e) {
+          $('#ai-msg').className = 'msg error';
+          $('#ai-msg').textContent = e.message;
+        }
+      });
+    });
+  } catch {
+    // 历史加载失败不阻塞主流程
+  }
+}
+
+$('#form-ai').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const question = String(new FormData(e.target).get('question') || '').trim();
+  if (!question) {
+    $('#ai-msg').className = 'msg error';
+    $('#ai-msg').textContent = '请填写任务描述';
+    return;
+  }
+  startAiTask(question);
+});
+
+$('#btn-ai-cancel').addEventListener('click', async () => {
+  if (!aiState.task) return;
+  try {
+    const res = await api(`/api/ai/tasks/${aiState.task.id}/cancel`, { method: 'POST', body: '{}' });
+    stopAiPolling();
+    showAiStatus('', false);
+    $('#ai-msg').className = 'msg';
+    $('#ai-msg').textContent = res.data.note || '任务已取消';
+    renderAiCard(res.data);
+    await loadAiHistory();
+  } catch (e) {
+    $('#ai-msg').className = 'msg error';
+    $('#ai-msg').textContent = e.message;
+  }
+});
+
+$('#btn-ai-rule').addEventListener('click', () => $('#btn-generate').click());
+
+/** 刷新恢复：读取最近任务，若有未结束任务则继续轮询 */
+(async () => {
+  await loadAiHistory();
+  try {
+    const res = await api('/api/ai/tasks?limit=1');
+    const latest = res.data[0];
+    if (latest && (latest.status === 'queued' || latest.status === 'running')) {
+      aiState.task = latest;
+      aiState.waitingSince = Date.now();
+      await pollAiTask(latest.id);
+    } else if (latest) {
+      aiState.task = latest;
+      renderAiCard(latest);
+    }
+  } catch {
+    // 忽略
+  }
+})();
+
 loadInventory().catch((e) => {
   $('#inventory-msg').className = 'msg error';
   $('#inventory-msg').textContent = e.message;
 });
 loadPreferences().catch(() => {});
+

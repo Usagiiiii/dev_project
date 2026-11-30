@@ -80,6 +80,41 @@ function initSchema(database) {
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       FOREIGN KEY (ingredient_id) REFERENCES ingredients(id)
     );
+
+    /* 实验8：AI 任务表。任务与结果持久化，页面刷新/服务重启后可恢复状态。
+       status: queued | running | succeeded | failed | cancelled | dismissed
+       幂等：request_id 唯一；采纳：accepted_plan_id 指向 plans 表记录。 */
+    CREATE TABLE IF NOT EXISTS ai_tasks (
+      id TEXT PRIMARY KEY,
+      request_id TEXT UNIQUE,
+      question TEXT NOT NULL,
+      status TEXT NOT NULL,
+      variant TEXT,
+      mock TEXT,
+      created_at TEXT NOT NULL,
+      started_at TEXT,
+      finished_at TEXT,
+      cancelled_at TEXT,
+      result_json TEXT,
+      issues_json TEXT,
+      error_json TEXT,
+      model TEXT,
+      elapsed_ms INTEGER,
+      prompt_tokens INTEGER DEFAULT 0,
+      completion_tokens INTEGER DEFAULT 0,
+      total_tokens INTEGER DEFAULT 0,
+      calls INTEGER DEFAULT 0,
+      log_path TEXT,
+      accepted_plan_id INTEGER,
+      accepted_at TEXT,
+      dismissed_at TEXT,
+      retry_of TEXT,
+      edited_at TEXT,
+      late_result_json TEXT,
+      late_result_at TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_ai_tasks_created ON ai_tasks(created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_ai_tasks_status ON ai_tasks(status);
   `);
 
   const pref = database.prepare('SELECT id FROM preferences WHERE id = 1').get();

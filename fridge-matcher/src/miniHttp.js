@@ -14,6 +14,8 @@ export function createApp() {
     get: (p, h) => add('GET', p, h),
     post: (p, h) => add('POST', p, h),
     put: (p, h) => add('PUT', p, h),
+    // 实验8：AI 任务方案的人工修改用 PATCH（局部更新语义）
+    patch: (p, h) => add('PATCH', p, h),
     delete: (p, h) => add('DELETE', p, h),
     useError(handler) {
       app._errorHandler = handler;
