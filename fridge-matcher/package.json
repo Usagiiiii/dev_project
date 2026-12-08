@@ -18,7 +18,9 @@
     "tool-demo": "node scripts/tool-demo.js",
     "eval": "node scripts/eval.js",
     "eval:compare": "node scripts/eval-compare.js",
-    "eval9": "node scripts/eval9.js"
+    "eval9": "node scripts/eval9.js",
+    "test:security": "node --test tests/security.test.js",
+    "security:scan": "node scripts/security-scan.js"
   },
   "engines": {
     "node": ">=22.5.0"

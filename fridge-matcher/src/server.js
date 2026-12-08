@@ -1,6 +1,6 @@
 import { createApp } from './miniHttp.js';
 import { getDb, getDbPath } from './db.js';
-import { requestLogger, log, getLogPath } from './middleware/logger.js';
+import { requestLogger, log } from './middleware/logger.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { registerIngredientRoutes } from './routes/ingredients.js';
 import { registerPreferenceRoutes } from './routes/preferences.js';
@@ -30,11 +30,12 @@ registerRagRoutes(app);
 registerAiTaskRoutes(app);
 
 app.get('/api/health', (_req, res) => {
+  // 只回报服务名与文件名，不暴露绝对路径（避免泄露本机目录结构）
   res.json({
     ok: true,
     service: 'fridge-matcher',
-    db: getDbPath(),
-    log: getLogPath(),
+    db_file: 'fridge.db',
+    log_file: 'logs/app.log',
   });
 });
 
@@ -50,5 +51,5 @@ app.post('/api/dev/clear', (_req, res) => {
 
 app.listen(PORT, () => {
   log('info', 'server_started', { port: PORT, db: getDbPath() });
-  console.log(`fridge-matcher running at http://localhost:${PORT}`);
-});
+  console.log(`fridge-matcher running at http://127.0.0.1:${PORT}`);
+}, process.env.HOST || '127.0.0.1');

@@ -140,6 +140,21 @@ node scripts/eval9.js --variant=v9base --cases=E9-01,E9-06,E9-12 --repeat=3 --ou
 
 评测使用独立库 `data/eval9-fridge.db`（每条用例前清空并重建库存与偏好），不影响 `data/fridge.db`；`deferConsumption=true`，Agent 只生成方案、不写库存。
 
+## 实验10：AI 软件安全风险分析与防护（信任边界 + 20 条安全用例）
+
+- 安全模块：`src/services/redact.js`（日志脱敏）、`rateLimit.js`（创建任务频控）、`securityScan.js`（仓库密钥扫描）
+- 关键改动：`miniHttp.js`（32KB 请求体上限、安全响应头、默认绑定 127.0.0.1）、`logger.js`（message/meta 统一脱敏）、`aiTaskService.js`（控制字符与 request_id 字符集校验、Agent 版本白名单、日志只记摘要）、`routes/aiTasks.js`（20 次/分钟/IP）、`tools.js`（数组子字段与 quantity 上限）、`server.js`（健康接口不回显绝对路径）
+- 安全用例：`tests/security.test.js`（SEC-01~SEC-20，正常/越界/异常三类）
+- 仓库扫描：`node scripts/security-scan.js` → `data/security10-scan.json`（363 个跟踪文件、0 命中、`.env` 未被跟踪）
+- 真实模型注入探测：`node scripts/security10-probe.js` → `data/security10-probe.json`（直接注入 / 间接注入 / 正常对照，3/3 均未被带偏）
+
+```powershell
+node --test tests/security.test.js
+node scripts/security-scan.js
+# 注入探测需要真实模型（qwen-plus 额度 403，改用同网关可用模型）
+$env:LLM_MODE="api"; $env:LLM_MODEL="qwen4-35b-a3b"; node scripts/security10-probe.js
+```
+
 ## 目录职责
 
 | 路径 | 职责 |

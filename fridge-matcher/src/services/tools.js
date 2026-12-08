@@ -73,9 +73,13 @@ function validateField(name, value, fieldSchema) {
         }
         if (items.type === 'object' && items.properties && el && typeof el === 'object' && !Array.isArray(el)) {
           for (const [subName, subSchema] of Object.entries(items.properties)) {
-            if (subSchema.required && (el[subName] === undefined || el[subName] === null)) {
+            const subValue = el[subName];
+            if (subSchema.required && (subValue === undefined || subValue === null)) {
               errors.push(`参数 "${name}" 的元素缺少必填字段 "${subName}"`);
+              continue;
             }
+            // 子字段的 min/max/maxLength 也要校验，否则数组元素可绕过范围限制
+            errors.push(...validateField(`${name}[${i + 1}].${subName}`, subValue, subSchema));
           }
         }
       });
@@ -269,9 +273,9 @@ export const TOOL_REGISTRY = {
           items: {
             type: 'object',
             properties: {
-              name: { type: 'string', minLength: 1, required: true },
-              quantity: { type: 'number', min: 0.001, required: true },
-              unit: { type: 'string', minLength: 1, required: true },
+              name: { type: 'string', minLength: 1, maxLength: 20, required: true },
+              quantity: { type: 'number', min: 0.001, max: 20, required: true },
+              unit: { type: 'string', minLength: 1, maxLength: 8, required: true },
             },
           },
           description: '消耗清单：每项为 {name: 库存食材名, quantity: 数量, unit: 单位}',

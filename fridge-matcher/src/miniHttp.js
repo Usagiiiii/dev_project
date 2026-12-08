@@ -6,6 +6,18 @@ import { fileURLToPath, URL } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.resolve(__dirname, '../public');
 
+/** 请求体上限：正常问题 ≤200 字，32KB 足够；超出直接 413，避免内存被大包拖垮 */
+const MAX_BODY_BYTES = Number(process.env.MAX_REQUEST_BYTES || 32 * 1024);
+
+/** 统一安全响应头（实验10 2.1 / 2.5）：禁止嗅探、禁止被嵌入、限制资源来源 */
+const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'no-referrer',
+  'Content-Security-Policy':
+    "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'",
+};
+
 export function createApp() {
   const routes = [];
   const app = {
@@ -23,8 +35,9 @@ export function createApp() {
     useRequest(handler) {
       app._requestLogger = handler;
     },
-    listen(port, cb) {
+    listen(port, cb, host = '127.0.0.1') {
       const server = http.createServer(async (req, res) => {
+        for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.setHeader(k, v);
         const wrappedRes = wrapRes(res);
         try {
           const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
@@ -66,7 +79,7 @@ export function createApp() {
           }
         }
       });
-      server.listen(port, cb);
+      server.listen(port, host, cb);
       return server;
     },
   };
@@ -94,11 +107,22 @@ function wrapReq(req, url) {
     method: req.method,
     url: url.pathname + url.search,
     headers: req.headers,
+    ip: req.socket?.remoteAddress || 'unknown',
     params: {},
     query: {},
     async json() {
       const chunks = [];
-      for await (const c of req) chunks.push(c);
+      let bytes = 0;
+      for await (const c of req) {
+        bytes += c.length;
+        if (bytes > MAX_BODY_BYTES) {
+          const err = new Error(`请求体超过 ${MAX_BODY_BYTES} 字节上限`);
+          err.status = 413;
+          err.code = 'BODY_TOO_LARGE';
+          throw err;
+        }
+        chunks.push(c);
+      }
       const raw = Buffer.concat(chunks).toString('utf8');
       if (!raw) return {};
       try {

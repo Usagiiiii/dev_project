@@ -23,12 +23,25 @@ import { getPreferences } from './preferenceService.js';
 import { confirmPlan } from './planService.js';
 import { listIngredients } from './inventoryService.js';
 import { loadKnowledgeBase } from './knowledgeBase.js';
+import { DEFAULT_VARIANT as CONFIG_DEFAULT_VARIANT, VARIANTS } from '../config/aiConfig.js';
+import { summarizeQuestion } from './redact.js';
 
-const DEFAULT_VARIANT = 'v2';
+const DEFAULT_VARIANT = CONFIG_DEFAULT_VARIANT;
 const DEDUPE_WINDOW_MS = 15_000;
 const STALE_MS = Number(process.env.AI_TASK_STALE_MS || 10 * 60 * 1000);
 const MAX_QUESTION_LEN = 200;
+const REQUEST_ID_RE = /^[A-Za-z0-9._:-]{1,80}$/;
+/** 不可见控制字符与双向文本控制符：会污染日志、伪造行、干扰前端展示，入口直接拒绝 */
+const CONTROL_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200F\u202A-\u202E]/;
 const POLL_RESULT_FIELDS = ['title', 'servings', 'cooking_minutes', 'reason', 'steps', 'used_items', 'references', 'notes'];
+
+/** 只接受登记过的 Agent 版本，未知版本直接报错（避免客户端随意切配置） */
+function normalizeVariant(variant) {
+  if (variant === undefined || variant === null || variant === '') return DEFAULT_VARIANT;
+  const key = String(variant).toLowerCase();
+  if (!VARIANTS[key]) throw new AppError(400, 'INVALID_VARIANT', `不支持的 Agent 版本：${key}`);
+  return key;
+}
 
 /** 内存取消标记：DB 状态为准，这里只是让 harness 的 shouldStop 不必每步读库 */
 const cancelFlags = new Map();
@@ -183,7 +196,14 @@ export function createTask({ question, requestId = null, mock = null, variant = 
   if (cleaned.length > MAX_QUESTION_LEN) {
     throw new AppError(400, 'VALIDATION_ERROR', `问题描述不能超过 ${MAX_QUESTION_LEN} 字（当前 ${cleaned.length} 字）`);
   }
-  if (requestId && String(requestId).length > 80) throw new AppError(400, 'VALIDATION_ERROR', 'request_id 过长');
+  if (CONTROL_RE.test(cleaned)) {
+    throw new AppError(400, 'VALIDATION_ERROR', '问题描述包含不可见控制字符，请改为普通文本');
+  }
+  if (requestId && !REQUEST_ID_RE.test(String(requestId))) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'request_id 只允许字母、数字与 . _ : -，且不超过 80 字符');
+  }
+  // 版本白名单：未知版本不允许写入任务，避免绕过配置约束
+  const safeVariant = normalizeVariant(variant);
 
   const db = getDb();
 
@@ -209,8 +229,8 @@ export function createTask({ question, requestId = null, mock = null, variant = 
   db.prepare(
     `INSERT INTO ai_tasks (id, request_id, question, status, variant, mock, created_at)
      VALUES (?, ?, ?, 'queued', ?, ?, ?)`
-  ).run(id, requestId ? String(requestId) : null, cleaned, variant, mock ? String(mock) : null, createdAt);
-  log('info', 'ai_task_created', { id, question: cleaned, variant, mock: mock || 'real' });
+  ).run(id, requestId ? String(requestId) : null, cleaned, safeVariant, mock ? String(mock) : null, createdAt);
+  log('info', 'ai_task_created', { id, question: summarizeQuestion(cleaned), variant: safeVariant, mock: mock || 'real' });
 
   const task = rowToTask(getRow(id));
   // 立即返回 202，后台推进（不阻塞 HTTP 请求）
@@ -293,7 +313,7 @@ function finishFailed(id, error, issues) {
 async function runTask(task) {
   const db = getDb();
   db.prepare("UPDATE ai_tasks SET status = 'running', started_at = ? WHERE id = ? AND status = 'queued'").run(nowIso(), task.id);
-  log('info', 'ai_task_started', { id: task.id, question: task.question });
+  log('info', 'ai_task_started', { id: task.id, question: summarizeQuestion(task.question) });
 
   const llmOverride = buildMock(task.mock);
   let run;
@@ -473,6 +493,7 @@ export function updateTaskResult(id, patch = {}) {
     const steps = Array.isArray(patch.steps) ? patch.steps : String(patch.steps).split(/\r?\n/);
     const cleaned = steps.map((s) => String(s).trim()).filter(Boolean).slice(0, 8);
     if (cleaned.length === 0) throw new AppError(400, 'VALIDATION_ERROR', '步骤至少保留 1 条');
+    if (cleaned.some((s) => s.length > 120)) throw new AppError(400, 'VALIDATION_ERROR', '单条步骤不超过 120 字');
     if (!result.title) throw new AppError(400, 'VALIDATION_ERROR', '请先填写菜名');
     result.steps = cleaned;
   }

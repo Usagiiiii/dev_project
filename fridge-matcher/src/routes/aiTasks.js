@@ -8,20 +8,31 @@ import {
   updateTaskResult,
   dismissTask,
 } from '../services/aiTaskService.js';
+import { checkRateLimit } from '../services/rateLimit.js';
+import { AppError } from '../middleware/errorHandler.js';
 
 /**
  * AI 任务接口（实验8 2.1）
  * 统一前缀 /api/ai/tasks；创建返回 202（后台执行），其余同步返回当前任务快照。
+ * 实验10：创建接口加频控（默认 20 次/分钟/IP），variant 交给服务层白名单校验，
+ * 不再在路由层硬编码 'v2'（否则会绕过 aiConfig 的默认版本）。
  */
 export function registerAiTaskRoutes(app) {
   // 创建任务：{ question, request_id?, mock?, variant? }
   app.post('/api/ai/tasks', async (req, res) => {
     const body = (await req.json()) || {};
+    const rl = checkRateLimit(`ai_task:${req.ip || 'unknown'}`, {
+      limit: Number(process.env.AI_RATE_LIMIT_MAX || 20),
+      windowMs: 60_000,
+    });
+    if (!rl.allowed) {
+      throw new AppError(429, 'RATE_LIMITED', `提交过于频繁，请 ${Math.ceil(rl.retryAfterMs / 1000)} 秒后再试`);
+    }
     const task = createTask({
       question: body.question,
       requestId: body.request_id,
       mock: body.mock || null,
-      variant: body.variant || 'v2',
+      variant: body.variant,
     });
     res.status(202).json({ ok: true, data: task });
   });

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { redactObject, redactText } from '../services/redact.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const logDir = path.resolve(__dirname, '../../logs');
@@ -12,8 +13,8 @@ export function log(level, message, meta = {}) {
   const entry = {
     time: new Date().toISOString(),
     level,
-    message,
-    ...meta,
+    message: redactText(message, { maxLen: 200 }),
+    ...redactObject(meta),
   };
   const line = JSON.stringify(entry);
   fs.appendFileSync(logFile, line + '\n', 'utf8');

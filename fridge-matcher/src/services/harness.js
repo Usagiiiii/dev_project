@@ -110,6 +110,21 @@ export function checkSuccess(final, ctx) {
     issues.push({ code: 'MISSING_FIELDS', message: 'final 缺少 title / steps / used_items 之一或为空' });
   }
 
+  // 实验10：字段范围校验。模型即使给出字段，值也必须落在业务允许区间，
+  // 不能把 -5 分钟、0 人份这类“有字段但不可用”的结果当成成功。
+  if (final.cooking_minutes !== undefined && final.cooking_minutes !== null) {
+    const minutes = Number(final.cooking_minutes);
+    if (!Number.isFinite(minutes) || minutes < 1 || minutes > 240) {
+      issues.push({ code: 'INVALID_COOKING_TIME', message: `cooking_minutes 应为 1~240，实际为 ${final.cooking_minutes}` });
+    }
+  }
+  if (final.servings !== undefined && final.servings !== null) {
+    const s = Number(final.servings);
+    if (!Number.isFinite(s) || s < 1 || s > 8) {
+      issues.push({ code: 'INVALID_SERVINGS', message: `servings 应为 1~8，实际为 ${final.servings}` });
+    }
+  }
+
   // S2/S3/S4：逐一核对 used_items
   for (const item of final.used_items || []) {
     const hit = inventory.find((i) => i.name === item.name && i.unit === item.unit && i.status !== 'consumed' && i.status !== 'discarded');

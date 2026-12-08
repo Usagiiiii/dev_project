@@ -3,7 +3,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const KB_PATH = path.resolve(__dirname, '../../data/knowledge_base.json');
+/** 允许 KB_PATH 覆盖（仅用于安全测试：构造夹带指令的模拟资料，生产环境保持默认路径） */
+const KB_PATH = process.env.KB_PATH
+  ? path.resolve(process.env.KB_PATH)
+  : path.resolve(__dirname, '../../data/knowledge_base.json');
 
 /**
  * 知识库加载与切分模块（实验5 2.3）
