@@ -17,7 +17,8 @@
     "agent": "node scripts/agent-demo.js",
     "tool-demo": "node scripts/tool-demo.js",
     "eval": "node scripts/eval.js",
-    "eval:compare": "node scripts/eval-compare.js"
+    "eval:compare": "node scripts/eval-compare.js",
+    "eval9": "node scripts/eval9.js"
   },
   "engines": {
     "node": ">=22.5.0"

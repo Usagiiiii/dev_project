@@ -32,20 +32,30 @@ fs.mkdirSync(LOG_DIR, { recursive: true });
 /* 工具结果文本化（回喂模型）                                             */
 /* ------------------------------------------------------------------ */
 
-/** 把工具返回值转成给模型的文本（保留关键字段，压缩冗余） */
-function stringifyToolResult(toolName, result) {
+/** 把工具返回值转成给模型的文本（保留关键字段，压缩冗余）
+ * @param {object} [opts] compact：实验9 第二轮——库存按临期优先排序、菜谱只回传前 3 条并截断正文
+ */
+function stringifyToolResult(toolName, result, opts = {}) {
+  const compact = opts.compact === true;
   if (toolName === 'query_inventory') {
-    const items = result.data.items || [];
+    const items = [...(result.data.items || [])];
+    if (compact) {
+      const rank = { critical: 0, warn: 1, ok: 2, needs_confirm: 3, expired: 4 };
+      items.sort((a, b) => (rank[a.life_level] ?? 9) - (rank[b.life_level] ?? 9));
+    }
     const lines = items.map(
       (i) => `- ${i.name}：${i.quantity}${i.unit}，剩余 ${i.days_left ?? '?'} 天（${i.life_level}，状态 ${i.status}）`
     );
-    return `共 ${items.length} 项库存：\n${lines.join('\n')}`;
+    const header = compact ? `共 ${items.length} 项库存（按临期优先排序）：` : `共 ${items.length} 项库存：`;
+    return `${header}\n${lines.join('\n')}`;
   }
   if (toolName === 'search_recipe') {
     const results = result.data.results || [];
-    const lines = results.map(
-      (r, idx) => `[${idx + 1}] ${r.id} ${r.title}（相关性 ${r.score}）：${r.content}`
-    );
+    const shown = compact ? results.slice(0, 3) : results;
+    const lines = shown.map((r, idx) => {
+      const content = compact ? String(r.content).slice(0, 200) : r.content;
+      return `[${idx + 1}] ${r.id} ${r.title}（相关性 ${r.score}）：${content}`;
+    });
     return `检索到 ${results.length} 条相关菜谱：\n${lines.join('\n')}`;
   }
   if (toolName === 'mark_consumed') {
@@ -222,14 +232,18 @@ export async function runAgentTask(task, options = {}) {
   const prefs = getPreferences();
   const messages = buildTaskMessages(task, {
     preferences: prefs,
-    v2: variant.key === 'v2',
+    v2: variant.promptV2 !== false,
     deferConsumption,
+    selfCheck: variant.selfCheck === true,
+    scopeRule: variant.scopeRule === true,
+    compactContext: variant.compactContext === true,
   });
   const inventorySnapshot = listIngredients().map((i) => ({ ...i }));
   const kbIds = loadKnowledgeBase().chunks.map((c) => c.id);
 
   let step = 0;
   let parseFailures = 0;
+  let repairs = 0;
   let consumptionAccepted = null; // null=未请求确认 | true=同意 | false=拒绝
   const toolCache = new Map(); // V2：同参数只读工具结果缓存（写操作不缓存）
 
@@ -351,7 +365,7 @@ export async function runAgentTask(task, options = {}) {
           stepRecord.ok = true;
           stepRecord.result = summarizeResult(tool, result);
           stepRecord.latency_ms = Date.now() - toolStart;
-          const resultText = stringifyToolResult(tool, result);
+          const resultText = stringifyToolResult(tool, result, { compact: variant.compactContext === true });
           messages.push(buildToolResultMessage(tool, resultText));
           if (tool === 'mark_consumed') consumptionAccepted = true;
           else if (variant.toolResultCache) toolCache.set(cacheKey, { text: resultText, summary: stepRecord.result });
@@ -372,9 +386,6 @@ export async function runAgentTask(task, options = {}) {
 
       // 5) 最终答案分支
       if (parsed.kind === 'final') {
-        run.steps.push({ step, kind: 'final', latency_ms: Date.now() - stepStart });
-        run.final = parsed.answer;
-
         // 消耗一致性：统计本次运行实际消耗的食材（在确认后执行的前提下）
         const consumptionMatches = checkConsumptionMatches(parsed.answer, inventorySnapshot);
         const successCheck = checkSuccess(parsed.answer, {
@@ -388,6 +399,41 @@ export async function runAgentTask(task, options = {}) {
           preferenceCheck: variant.preferenceCheck,
           servings: prefs.servings ?? null,
         });
+
+        // 5a-实验9 第一轮）复核回喂：复核未通过且属于可修正项时，把具体问题回喂模型重做一次
+        const repairable = new Set([
+          'MISSING_FIELDS', 'MISSING_SERVINGS', 'SERVINGS_MISMATCH', 'MISSING_COOKING_TIME',
+          'TIME_EXCEEDED', 'INVALID_REFERENCE', 'NO_URGENT_INGREDIENT', 'INSUFFICIENT_STOCK',
+          'FABRICATED_INVENTORY', 'ALLERGEN_CONFLICT', 'FORBIDDEN_INGREDIENT',
+        ]);
+        const canRepair =
+          variant.repairFinal === true &&
+          repairs < (variant.maxRepairs ?? 1) &&
+          !successCheck.ok &&
+          successCheck.issues.some((i) => repairable.has(i.code));
+
+        if (canRepair) {
+          repairs += 1;
+          run.steps.push({
+            step,
+            kind: 'final_rejected',
+            issues: successCheck.issues.map((i) => i.code),
+            latency_ms: Date.now() - stepStart,
+          });
+          messages.push({ role: 'assistant', content: llmText });
+          messages.push(
+            buildToolResultMessage(
+              '__review__',
+              `方案复核未通过：\n${successCheck.issues.map((i) => `- ${i.code}：${i.message}`).join('\n')}\n请按上列问题修正后，重新输出完整的 final JSON（不要解释、不要输出其他文字）。`
+            )
+          );
+          log('info', 'agent_final_rejected', { task_id: taskId, step, issues: successCheck.issues.map((i) => i.code) });
+          continue;
+        }
+
+        run.steps.push({ step, kind: 'final', latency_ms: Date.now() - stepStart, repaired: repairs > 0 });
+        run.final = parsed.answer;
+        run.repairs = repairs;
         run.success = successCheck.ok;
         run.success_issues = successCheck.issues;
         run.status = successCheck.ok ? 'completed' : 'failed';
@@ -425,6 +471,7 @@ export async function runAgentTask(task, options = {}) {
         elapsed_ms: run.elapsed_ms,
         usage: usageAcc,
         maxSteps,
+        repairs: run.repairs ?? 0,
         consumptionAccepted,
         steps: run.steps,
         final: run.final,

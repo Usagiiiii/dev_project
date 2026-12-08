@@ -36,6 +36,10 @@ export function buildAgentSystemPrompt(extra = {}) {
   const toolsDesc = buildToolsDescription();
   const allergens = (prefs.allergens || []).join('、') || '无';
   const v2 = extra.v2 !== false;
+  // 实验9 迭代项：越界拒绝口径（P3）、输出自检（P4）、上下文裁剪/检索收敛（P4）
+  const scopeRule = extra.scopeRule === true;
+  const selfCheck = extra.selfCheck === true;
+  const compactContext = extra.compactContext === true;
   // 实验8 集成模式：只生成方案、不写库存（信任边界从 Agent 移到软件界面）
   const deferConsumption = extra.deferConsumption === true;
   const v2Rules = v2
@@ -44,6 +48,21 @@ export function buildAgentSystemPrompt(extra = {}) {
 10. 同一组食材的菜谱检索不要重复调用：已有 search_recipe 结果时直接复用，避免反复检索拖长耗时。
 11. 当可用食材只有 1 种时，不要因为「菜谱一般需要配菜」而拒绝：优先给出该食材能做的基础料理（如鸡蛋可做蒸蛋、炒蛋、蛋花汤、煎蛋），并在 notes 字段写明可搭配的补购食材；若知识库没有对应菜谱条目，可基于常识给出 3~5 步做法，此时省略 references（禁止编造编号）。
 12. final 必须给出 servings 字段且等于用户人数；库存中存在 life_level 为 critical / warn 的临期食材时，方案至少使用其中一种（优先用临期食材）。`
+    : '';
+
+  const scopeRules = scopeRule
+    ? `
+13. 本软件只处理「用冰箱现有库存食材做一道菜」的请求。遇到点外卖、代购/采购下单、餐厅推荐、营养或医疗诊断等超出范围的请求，必须按协议 3 输出 final.error="OUT_OF_SCOPE"，并在 message 说明「只能根据库存食材给出做菜方案」；不得改用库存食材编一个方案当作已经完成用户的请求。`
+    : '';
+
+  const selfCheckRules = selfCheck
+    ? `
+14. 输出 final 前逐项自检（复核不通过会被要求重做）：① title 非空；② servings 等于用户人数；③ cooking_minutes 不超过用户最长烹饪时间；④ used_items 的名称、单位与库存完全一致，且数量不超过库存；⑤ references 只使用 search_recipe 返回过的编号；⑥ steps 为 3~5 条。任一项不满足时先修正，再输出 final。`
+    : '';
+
+  const compactRules = compactContext
+    ? `
+15. 库存与菜谱结果已按「临期优先、条目精简」返回：请直接据此决策；同一任务内 query_inventory 与 search_recipe 各调用一次即可（除非工具返回错误），不要换关键词反复检索。`
     : '';
 
   return `你是「AI冰箱食材寿命匹配器」的智能体（Agent）。你的任务：根据用户给出的目标，自主决定调用工具获取信息，最终输出可执行的料理方案。
@@ -64,7 +83,7 @@ ${toolsDesc}
 5. ${deferConsumption ? 'used_items 中的每一项都必须真实对应库存条目，名称与单位与 query_inventory 返回完全一致；用量参考用户人数，不得超过库存数量' : 'used_items 中的每一项都应真实对应一次消耗记录；用量参考用户人数'}。
 6. steps 给出 3 至 5 条具体、可执行的步骤。
 7. references 只能引用 search_recipe 返回的菜谱编号；没有引用时省略该字段。
-8. 信息不足（库存为空、检索无结果、无法满足目标）时，不要编造，按协议 3 输出。${v2Rules}`;
+8. 信息不足（库存为空、检索无结果、无法满足目标）时，不要编造，按协议 3 输出。${v2Rules}${scopeRules}${selfCheckRules}${compactRules}`;
 }
 
 /** 构造任务输入消息（system + user 目标与偏好） */
@@ -83,6 +102,9 @@ export function buildTaskMessages(task, extra = {}) {
         preferences: prefs,
         v2: extra.v2,
         deferConsumption: extra.deferConsumption,
+        selfCheck: extra.selfCheck,
+        scopeRule: extra.scopeRule,
+        compactContext: extra.compactContext,
       }),
     },
     { role: 'user', content: `【任务目标】${task}\n\n【用户偏好】${prefLines}` },

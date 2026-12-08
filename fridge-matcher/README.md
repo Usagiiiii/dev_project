@@ -118,6 +118,28 @@ npm run test:e2e
 
 集成后的信任边界：AI 只生成方案（只读工具），库存扣减必须由用户在页面点「采纳」触发，后端 `acceptTask` 重新核对库存与过敏后，复用实验4 的 `confirmPlan` 事务扣减。错误码与用户提示的对应表见 `aiTaskService.js` 的 `ERROR_MAP`。
 
+## 实验9：Harness 可靠性与迭代优化（评测集 + 两轮迭代）
+
+- 评测集（18 例 / 8 场景，相对日期可复现）：`data/eval9-set.json`
+  - 正常 6（E9-01~06）、信息不足 3（E9-07~09）、边界 7（E9-10~14、E9-17~18）、异常输入 2（E9-15~16）
+- 评测执行器：`scripts/eval9.js`（读取用例 → 重置库存/偏好 → 调用 Agent 或校验接口 → 程序化判定 → 保存 task_id / trace / 耗时 / tokens / 调用次数）
+- 版本开关（`src/config/aiConfig.js` 的 `VARIANTS`）：
+  - `v9base`：基线（实验8 集成版，Prompt AGENT-P2）
+  - `v9r1`：第一轮，Prompt 增加「越界请求与拒绝口径」（AGENT-P3）——**当前默认版本**
+  - `v9r2`：第二轮，Prompt 自检 + Harness 复核回喂 + 上下文裁剪（AGENT-P4，实测无额外收益，保留为可选配置）
+- 评测结果：`data/eval9-base.json`（17/18）、`data/eval9-r1.json`（18/18）、`data/eval9-r2.json`（18/18）；稳定性：`data/eval9-stability-base.json` / `-r1.json` / `-r2.json`
+
+```powershell
+# 模型额度说明：原 qwen-plus 免费额度已耗尽（403），评测改用同网关可用模型
+$env:LLM_MODE="api"; $env:LLM_MODEL="qwen4-35b-a3b"
+node scripts/eval9.js --variant=v9base --out=data/eval9-base.json
+node scripts/eval9.js --variant=v9r1   --out=data/eval9-r1.json
+node scripts/eval9.js --variant=v9r2   --out=data/eval9-r2.json
+node scripts/eval9.js --variant=v9base --cases=E9-01,E9-06,E9-12 --repeat=3 --out=data/eval9-stability-base.json
+```
+
+评测使用独立库 `data/eval9-fridge.db`（每条用例前清空并重建库存与偏好），不影响 `data/fridge.db`；`deferConsumption=true`，Agent 只生成方案、不写库存。
+
 ## 目录职责
 
 | 路径 | 职责 |

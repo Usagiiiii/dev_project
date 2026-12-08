@@ -39,7 +39,12 @@ export const AGENT_CONFIG = {
 
 /** Prompt 版本标识（正文集中在 promptTemplates.js / agent.js，此处只登记版本号便于对比） */
 export const PROMPT_CONFIG = {
-  agentVersion: 'AGENT-P2', // Agent 系统 Prompt 版本（V2 增加「时间预算」与「重复检索合并」约束）
+  agentVersion: 'AGENT-P2', // 基线（实验7 V2）：时间预算 + 重复检索合并
+  agentVersions: {
+    v9base: 'AGENT-P2（基线）',
+    v9r1: 'AGENT-P3（+越界请求与拒绝口径）',
+    v9r2: 'AGENT-P4（+输出自检/复核回喂/上下文裁剪）',
+  },
   ragVersions: ['v1', 'v2'],
   defaultRagVersion: 'v2',
 };
@@ -53,6 +58,7 @@ export const PROMPT_CONFIG = {
 export const VARIANTS = {
   v1: {
     label: 'V1 初版（实验6 提交）',
+    promptV2: false,
     toolResultCache: false,
     timeBudgetCheck: false,
     singleIngredientFallback: false,
@@ -61,16 +67,62 @@ export const VARIANTS = {
   },
   v2: {
     label: 'V2 修订版（实验7 迭代）',
+    promptV2: true,
     toolResultCache: true,
     timeBudgetCheck: true,
     singleIngredientFallback: true,
     preferenceCheck: true,
     maxSteps: 10, // V2 增加约束后多菜任务的工具轮次增加，步数预算由 8 提到 10
   },
+  // 实验9：以实验8 集成版为基线，同集评测两轮修改
+  v9base: {
+    label: '实验9 基线（实验8 集成版，Prompt AGENT-P2）',
+    promptV2: true,
+    toolResultCache: true,
+    timeBudgetCheck: true,
+    singleIngredientFallback: true,
+    preferenceCheck: true,
+    maxSteps: 10,
+    selfCheck: false,
+    repairFinal: false,
+    compactContext: false,
+    maxRepairs: 0,
+  },
+  v9r1: {
+    label: '实验9 第一轮（越界请求与拒绝口径，Prompt AGENT-P3）',
+    promptV2: true,
+    toolResultCache: true,
+    timeBudgetCheck: true,
+    singleIngredientFallback: true,
+    preferenceCheck: true,
+    maxSteps: 10,
+    scopeRule: true,
+    selfCheck: false,
+    repairFinal: false,
+    compactContext: false,
+    maxRepairs: 0,
+  },
+  v9r2: {
+    label: '实验9 第二轮（输出自检 + 复核回喂 + 上下文裁剪，Prompt AGENT-P4）',
+    promptV2: true,
+    toolResultCache: true,
+    timeBudgetCheck: true,
+    singleIngredientFallback: true,
+    preferenceCheck: true,
+    maxSteps: 10,
+    scopeRule: true,
+    selfCheck: true,
+    repairFinal: true,
+    compactContext: true,
+    maxRepairs: 1,
+  },
 };
 
-/** 当前默认版本（可被 EVAL_VARIANT / CLI 参数覆盖） */
-export const DEFAULT_VARIANT = process.env.AI_VARIANT || 'v2';
+/** 当前默认版本（可被 EVAL_VARIANT / CLI 参数覆盖）
+ * 实验9 结论：第一轮（v9r1，越界拒绝口径）全量 18/18 且耗时/tokens 均优于基线，
+ * 作为默认版本；v9r2（自检+复核回喂+上下文裁剪）实测无额外收益，保留为可选配置。
+ */
+export const DEFAULT_VARIANT = process.env.AI_VARIANT || 'v9r1';
 
 export function getVariant(name = null) {
   const key = String(name || DEFAULT_VARIANT || 'v2').toLowerCase();
